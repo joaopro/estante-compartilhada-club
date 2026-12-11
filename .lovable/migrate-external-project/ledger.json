@@ -8,5 +8,5 @@
  {"capability":"google sign-in","source":"Lovable managed OAuth","outcome":"migrate","status":"done","next_action":"none"},
  {"capability":"book lookup","source":"BrasilAPI/Open Library (browser)","outcome":"preserve","status":"done","next_action":"none"},
  {"capability":"schedules/webhooks/secrets","source":"none found","outcome":"n/a","status":"done","next_action":"none"},
- {"capability":"verification","source":"-","outcome":"verify","status":"in_progress","next_action":"preview check"}
+ {"capability":"verification","source":"-","outcome":"verify","status":"partial","next_action":"pages load, sign-in and group creation verified; imported-user login pending exports"}
 ]
