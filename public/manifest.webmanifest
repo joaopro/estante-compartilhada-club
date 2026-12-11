@@ -1,0 +1,24 @@
+{
+  "name": "Estante — Biblioteca Compartilhada",
+  "short_name": "Estante",
+  "description": "Sua biblioteca, compartilhada com quem você confia.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#f4eddf",
+  "theme_color": "#1c376f",
+  "icons": [
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
