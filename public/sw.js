@@ -1,9 +1,8 @@
-const CACHE_NAME = "estante-static-v3";
+const CACHE_NAME = "estante-static-v4";
 const APP_SHELL = [
   "/manifest.webmanifest",
-  "/pwa-icon.svg",
-  "/favicon.svg",
-  "/logo.svg",
+  "/favicon.ico",
+  "/Imagem%20do%20ChatGPT%2010%20de%20dez.%20de%202026%2C%2023_54_28.webp",
   "/apple-touch-icon.png",
   "/pwa-192.png",
   "/pwa-512.png",
