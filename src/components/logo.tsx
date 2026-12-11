@@ -7,6 +7,12 @@ export function LogoMark({ className }: { className?: string }) {
   return (
     <img
       src={BRAND_IMAGE}
+      onError={(event) => {
+        const image = event.currentTarget;
+        if (image.dataset.fallbackApplied) return;
+        image.dataset.fallbackApplied = "true";
+        image.src = "/Imagem%20do%20ChatGPT%2010%20de%20dez.%20de%202026%2C%2023_54_28.png";
+      }}
       alt="Emblema da Estante Compartilhada"
       className={cn("size-10 shrink-0 object-contain", className)}
       width={64}
