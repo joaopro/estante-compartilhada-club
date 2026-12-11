@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796964521874,
+      "tag": "0000_create_library_groups_loans",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796964598981,
+      "tag": "0001_reading_duration_notifications_group_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796964652980,
+      "tag": "0002_platform_admin_whatsapp_extensions_reminders",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796964727601,
+      "tag": "0003_reading_tools_formation_discussions_lists_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796964785974,
+      "tag": "0004_admin_panel_audit_analytics_group_description",
+      "breakpoints": true
+    }
+  ]
+}

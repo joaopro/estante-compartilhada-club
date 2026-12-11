@@ -1,0 +1,12 @@
+[
+ {"capability":"code","source":"TanStack Start app","outcome":"migrate","status":"done","next_action":"none"},
+ {"capability":"schema","source":"Supabase migrations","outcome":"migrate","status":"done","next_action":"none; fixed missing book_reviews/category, group-scoped read rules"},
+ {"capability":"records","source":"old Lovable Cloud/Supabase","outcome":"migrate","status":"pending","next_action":"user provides CSV/JSON exports"},
+ {"capability":"auth identities","source":"Supabase Auth","outcome":"migrate","status":"pending","next_action":"user export of users (id, email)"},
+ {"capability":"authorization","source":"RLS + platform_admins","outcome":"migrate","status":"done","next_action":"jvbracal@gmail.com auto-admin after email verification"},
+ {"capability":"file bytes","source":"avatars, group-avatars, group-formation buckets","outcome":"migrate","status":"pending","next_action":"buckets created private; files need re-upload/export"},
+ {"capability":"google sign-in","source":"Lovable managed OAuth","outcome":"migrate","status":"done","next_action":"none"},
+ {"capability":"book lookup","source":"BrasilAPI/Open Library (browser)","outcome":"preserve","status":"done","next_action":"none"},
+ {"capability":"schedules/webhooks/secrets","source":"none found","outcome":"n/a","status":"done","next_action":"none"},
+ {"capability":"verification","source":"-","outcome":"verify","status":"in_progress","next_action":"preview check"}
+]
