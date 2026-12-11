@@ -342,3 +342,34 @@ img { image-rendering: auto; }
   .nav-tab svg { transition-duration: 260ms !important; }
   .page-enter { animation-duration: 200ms !important; }
 }
+
+
+/* iOS / PWA: viewport completo, áreas seguras e interação de toque previsível. */
+html {
+  min-height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+  -webkit-overflow-scrolling: touch;
+}
+.safe-area-top { padding-top: env(safe-area-inset-top); }
+.safe-area-bottom { padding-bottom: env(safe-area-inset-bottom); }
+.safe-area-inset {
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+}
+button, a, [role="button"], input, select, textarea {
+  touch-action: manipulation;
+}
+input, select, textarea {
+  font-size: max(16px, 1em);
+}
+@media (display-mode: standalone) {
+  html, body { min-height: 100%; }
+}

@@ -83,7 +83,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" },
+      { name: "theme-color", content: "#1c376f" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-title", content: "Estante" },
+      { name: "mobile-web-app-capable", content: "yes" },
       { title: "Estante — sua biblioteca, compartilhada com quem você confia" },
       {
         name: "description",
@@ -100,11 +105,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/Imagem%20do%20ChatGPT%2010%20de%20dez.%20de%202026,%2023_54_28.png" },
+      { rel: "icon", href: "/Imagem%20do%20ChatGPT%2010%20de%20dez.%20de%202026,%2023_54_28.png", type: "image/png" },
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/Imagem%20do%20ChatGPT%2010%20de%20dez.%20de%202026,%2023_54_28.png", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -138,6 +145,13 @@ function RootComponent() {
   const router = useRouter();
 
   // The only auth listener in the app: identity changes refresh route guards and cached data.
+  useEffect(() => {
+    if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
+    void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch((error) => {
+      console.warn("Não foi possível ativar o cache da aplicação:", error);
+    });
+  }, []);
+
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
