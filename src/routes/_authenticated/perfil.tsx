@@ -43,6 +43,14 @@ function parseStoredPhone(value: string | null | undefined) {
   return { countryCode: country.code, national: digits.slice(country.dial.length) };
 }
 
+function formatBrazilLocalPhone(value: string) {
+  const digits = value.replace(/\D/g, "").slice(0, 9);
+  if (digits.length <= 4) return digits;
+  return digits.length <= 8
+    ? `${digits.slice(0, 4)}-${digits.slice(4)}`
+    : `${digits.slice(0, 5)}-${digits.slice(5)}`;
+}
+
 function formatNationalPhone(value: string, countryCode: string) {
   const digits = value.replace(/\D/g, "").slice(0, countryCode === "BR" ? 11 : 15);
   if (countryCode === "BR") {
@@ -305,7 +313,7 @@ function ProfilePage() {
                 </div>
                 <div className="min-w-0 space-y-1">
                   <Label htmlFor="profile-whatsapp" className="text-xs">Número</Label>
-                  <div className="relative"><Phone className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input id="profile-whatsapp" className="h-10 pl-9" value={formatNationalPhone(phoneLocalNumber, "BR").replace(/^\(\d{0,2}\)\s*/, "")} onChange={(e) => setPhoneNational(phoneAreaCode + e.target.value.replace(/\D/g, "").slice(0, 9))} placeholder="99999-9999" maxLength={10} inputMode="tel" /></div>
+                  <div className="relative"><Phone className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input id="profile-whatsapp" className="h-10 pl-9" value={formatBrazilLocalPhone(phoneLocalNumber)} onChange={(e) => setPhoneNational(phoneAreaCode + e.target.value.replace(/\D/g, "").slice(0, 9))} placeholder="99999-9999" maxLength={10} inputMode="tel" /></div>
                 </div>
               </> : <div className="col-span-2 min-w-0 space-y-1 sm:col-span-1">
                 <Label htmlFor="profile-whatsapp" className="text-xs">Número com DDD</Label>
