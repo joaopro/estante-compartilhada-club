@@ -74,6 +74,7 @@
   --color-ember-foreground: var(--ember-foreground);
   --color-wood: var(--wood);
   --color-gold: var(--gold);
+  --font-brand: "Cinzel", ui-serif, Georgia, serif;
   --color-rubric: var(--rubric);
   --color-spine-1: var(--spine-1);
   --color-spine-2: var(--spine-2);
@@ -81,9 +82,9 @@
   --color-spine-4: var(--spine-4);
   --color-spine-5: var(--spine-5);
   --shadow-book: var(--shadow-book);
-  --font-sans: "Alegreya Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
-  --font-google: "Alegreya Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-google: "DM Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
@@ -321,7 +322,5 @@ body {
   background-image: radial-gradient(ellipse at 10% 0%, oklch(0.74 0.13 80 / 14%), transparent 40%),
     radial-gradient(ellipse at 95% 15%, oklch(0.40 0.17 262 / 7%), transparent 36%);
 }
-h1, h2, h3, .font-display { font-weight: 700; letter-spacing: 0; line-height: 1.1; }
-h1 { font-size: max(1em, 2.1rem); }
 ::selection { background: oklch(0.74 0.13 80 / 45%); }
 .app-header { border-bottom: 2px solid var(--gold); }
