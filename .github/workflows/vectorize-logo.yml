@@ -63,9 +63,15 @@ jobs:
               (192, "pwa-192.png"),
               (512, "pwa-512.png"),
           ]:
-              image.resize((size, size), Image.Resampling.LANCZOS).save(
-                  Path("public") / name, optimize=True
-              )
+              # iOS uses apple-touch-icon.png and does not apply manifest
+              # background_color to it. Composite the transparent logo onto
+              # the brand's deep rubric red before exporting each app icon.
+              icon = Image.new("RGBA", (size, size), (151, 48, 42, 255))
+              mark = image.copy()
+              mark.thumbnail((int(size * 0.82), int(size * 0.82)), Image.Resampling.LANCZOS)
+              position = ((size - mark.width) // 2, (size - mark.height) // 2)
+              icon.alpha_composite(mark, position)
+              icon.convert("RGB").save(Path("public") / name, optimize=True)
           PY
 
       - name: Salvar arquivos gerados no GitHub
