@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "Estante — Biblioteca Compartilhada",
   "short_name": "Estante",
   "description": "Sua biblioteca, compartilhada com quem você confia.",
@@ -6,14 +7,17 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
   "background_color": "#f4eddf",
   "theme_color": "#1c376f",
   "icons": [
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "/Imagem%20do%20ChatGPT%2010%20de%20dez.%20de%202026,%2023_54_28.png",
       "sizes": "1254x1254",
