@@ -36,6 +36,13 @@
       "when": 1796964785974,
       "tag": "0004_admin_panel_audit_analytics_group_description",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796965061143,
+      "tag": "0005_restrict_avatar_file_reads",
+      "breakpoints": true
     }
   ]
 }
