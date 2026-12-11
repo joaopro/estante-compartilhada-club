@@ -73,15 +73,17 @@
   --color-ember: var(--ember);
   --color-ember-foreground: var(--ember-foreground);
   --color-wood: var(--wood);
+  --color-gold: var(--gold);
+  --color-rubric: var(--rubric);
   --color-spine-1: var(--spine-1);
   --color-spine-2: var(--spine-2);
   --color-spine-3: var(--spine-3);
   --color-spine-4: var(--spine-4);
   --color-spine-5: var(--spine-5);
   --shadow-book: var(--shadow-book);
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Fraunces", ui-serif, Georgia, serif;
-  --font-google: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Alegreya Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-google: "Alegreya Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
@@ -280,3 +282,46 @@ button, a {
   color: var(--card-foreground);
   border-color: var(--border);
 }
+
+/* Paleta da logo: azul ultramarino, vermelho rubrica, ouro iluminado, verde sálvia e pergaminho. */
+:root {
+  --background: oklch(0.962 0.02 85);
+  --card: oklch(0.988 0.012 88);
+  --popover: oklch(0.988 0.012 88);
+  --foreground: oklch(0.25 0.04 262);
+  --card-foreground: oklch(0.25 0.04 262);
+  --popover-foreground: oklch(0.25 0.04 262);
+  --primary: oklch(0.40 0.17 262);
+  --secondary: oklch(0.92 0.045 85);
+  --secondary-foreground: oklch(0.30 0.06 262);
+  --accent: oklch(0.90 0.07 84);
+  --accent-foreground: oklch(0.30 0.06 60);
+  --muted-foreground: oklch(0.47 0.04 70);
+  --border: oklch(0.83 0.055 82);
+  --input: oklch(0.81 0.05 82);
+  --gold: oklch(0.74 0.13 80);
+  --rubric: oklch(0.53 0.19 30);
+  --ember: oklch(0.53 0.19 30);
+  --chart-1: oklch(0.40 0.17 262);
+  --chart-2: oklch(0.53 0.19 30);
+  --chart-3: oklch(0.74 0.13 80);
+  --chart-4: oklch(0.60 0.07 140);
+  --chart-5: oklch(0.72 0.09 20);
+}
+.dark {
+  --background: oklch(0.18 0.03 262);
+  --card: oklch(0.22 0.035 262);
+  --popover: oklch(0.22 0.035 262);
+  --gold: oklch(0.78 0.12 82);
+  --rubric: oklch(0.66 0.17 30);
+}
+html { font-size: 17px; }
+body {
+  line-height: 1.55;
+  background-image: radial-gradient(ellipse at 10% 0%, oklch(0.74 0.13 80 / 14%), transparent 40%),
+    radial-gradient(ellipse at 95% 15%, oklch(0.40 0.17 262 / 7%), transparent 36%);
+}
+h1, h2, h3, .font-display { font-weight: 700; letter-spacing: 0; line-height: 1.1; }
+h1 { font-size: max(1em, 2.1rem); }
+::selection { background: oklch(0.74 0.13 80 / 45%); }
+.app-header { border-bottom: 2px solid var(--gold); }

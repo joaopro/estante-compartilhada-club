@@ -63,11 +63,11 @@ function AppShell() {
 
   return (
     <div className="min-h-screen bg-background pb-20 md:pb-0">
-      <header className="sticky top-0 z-30 border-b border-border bg-card/95 shadow-sm backdrop-blur-xl">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-3 sm:px-5 lg:px-7">
+      <header className="app-header sticky top-0 z-30 bg-card/95 shadow-sm backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-3 sm:px-5 lg:px-7">
           <Link to="/estante" aria-label="Estante, minha estante" className="shrink-0">
             <span className="hidden sm:inline-flex"><Logo className="[&>svg]:size-7 [&>span]:text-lg" /></span>
-            <span className="sm:hidden"><LogoMark className="size-7" /></span>
+            <span className="sm:hidden"><LogoMark className="size-10" /></span>
           </Link>
 
           <nav aria-label="Principal" className="hidden flex-1 items-center justify-center gap-1 md:flex">
@@ -75,10 +75,10 @@ function AppShell() {
               <Link
                 key={item.to}
                 to={item.to}
-                className="group inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold text-muted-foreground transition-all duration-200 hover:bg-accent/70 hover:text-foreground"
+                className="group inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground transition-all duration-200 hover:bg-accent/70 hover:text-foreground"
                 activeProps={{ className: "bg-primary text-primary-foreground shadow-sm hover:bg-primary hover:text-primary-foreground" }}
               >
-                <item.icon className="size-3.5 opacity-75" aria-hidden="true" />
+                <item.icon className="size-4 opacity-80" aria-hidden="true" />
                 {item.label}
               </Link>
             ))}
@@ -112,10 +112,10 @@ function AppShell() {
         </div>
       </header>
 
-      <main className="app-main mx-auto min-h-[calc(100vh-56px)] max-w-7xl px-3 py-5 sm:px-6 sm:py-7 lg:px-8">
+      <main className="app-main mx-auto min-h-[calc(100vh-64px)] max-w-7xl px-3 py-5 sm:px-6 sm:py-7 lg:px-8">
         <Outlet />
         <footer className="mt-12 border-t border-border/70 py-5 text-center">
-          <p className="font-display text-sm italic text-muted-foreground">
+          <p className="font-display text-base italic text-muted-foreground">
             “Um livro é um jardim que se carrega no bolso.”
           </p>
           <p className="mt-1.5 text-[10px] font-semibold tracking-[0.2em] text-muted-foreground/70 uppercase">
@@ -132,10 +132,10 @@ function AppShell() {
           <Link
             key={item.to}
             to={item.to}
-            className="flex flex-col items-center gap-1 py-2.5 text-[10px] font-semibold text-muted-foreground transition-colors"
+            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold text-muted-foreground transition-colors"
             activeProps={{ className: "text-primary" }}
           >
-            <item.icon className="size-[18px]" aria-hidden="true" />
+            <item.icon className="size-5" aria-hidden="true" />
             {item.label}
           </Link>
         ))}
