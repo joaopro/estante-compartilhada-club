@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 // The multicolor SVG is generated from the original PNG by GitHub Actions.
-const BRAND_IMAGE = "/logo.svg";
+const BRAND_IMAGE = "/Imagem%20do%20ChatGPT%2010%20de%20dez.%20de%202026%2C%2023_54_28.webp";
 
 export function LogoMark({ className }: { className?: string }) {
   return (
