@@ -1,13 +1,18 @@
 import { cn } from "@/lib/utils";
 
-const BRAND_IMAGE = "/Imagem%20do%20ChatGPT%2010%20de%20dez.%20de%202026,%2023_54_28.png";
+// Use the repository's checked-in vector mark. This avoids a fragile filename
+// with spaces/accents and keeps the in-app brand independent from remote images.
+const BRAND_IMAGE = "/pwa-icon.svg";
 
 export function LogoMark({ className }: { className?: string }) {
   return (
     <img
       src={BRAND_IMAGE}
-      alt="Emblema iluminado da Estante Compartilhada"
+      alt="Emblema da Estante Compartilhada"
       className={cn("size-10 shrink-0 object-contain", className)}
+      width={64}
+      height={64}
+      decoding="async"
     />
   );
 }
