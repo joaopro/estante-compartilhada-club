@@ -324,3 +324,10 @@ body {
 }
 ::selection { background: oklch(0.74 0.13 80 / 45%); }
 .app-header { border-bottom: 2px solid var(--gold); }
+
+/* Entrada suave das páginas e resposta tátil dos botões. */
+@keyframes page-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.page-enter { animation: page-enter 260ms cubic-bezier(.22,1,.36,1) both; }
+button:active:not(:disabled), a:active { transform: scale(.98); }
+button, a { transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 120ms ease; }
+img { image-rendering: auto; }

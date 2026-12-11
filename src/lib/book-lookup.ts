@@ -31,7 +31,7 @@ const openLibrarySchema = z.record(
     authors: z.array(z.object({ name: z.string() })).nullish(),
     publishers: z.array(z.object({ name: z.string() })).nullish(),
     publish_date: z.string().nullish(),
-    cover: z.object({ medium: z.string().nullish() }).nullish(),
+    cover: z.object({ medium: z.string().nullish(), large: z.string().nullish() }).nullish(),
     subjects: z.array(z.union([z.string(), z.object({ name: z.string().nullish() })])).nullish(),
   }),
 );
@@ -102,7 +102,7 @@ export async function lookupIsbn(raw: string): Promise<BookDraft | null> {
     authors,
     publisher: br?.publisher?.trim() || ol?.publishers?.[0]?.name || "",
     published_year: br?.year ? String(br.year) : olYear,
-    cover_url: https(ol?.cover?.medium) ?? https(br?.cover_url),
+    cover_url: https(ol?.cover?.large) ?? https(ol?.cover?.medium) ?? https(br?.cover_url),
     category,
   };
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { hiResCover } from "@/lib/cover-quality";
 import { cn } from "@/lib/utils";
 
 const SPINES = [
@@ -25,25 +26,33 @@ export function BookCover({
   coverUrl: string | null;
   className?: string;
 }) {
+  const [hiFailed, setHiFailed] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const showImage = coverUrl && !failed;
+  const src = coverUrl ? (hiFailed ? coverUrl : hiResCover(coverUrl)) : "";
 
   return (
     <div
       className={cn(
-        "relative aspect-[2/3] w-full overflow-hidden rounded-sm shadow-book",
+        "relative aspect-[2/3] w-full overflow-hidden rounded-sm bg-muted shadow-book",
         !showImage && spineFor(title),
         className,
       )}
     >
       {showImage ? (
         <img
-          src={coverUrl}
+          src={src}
           alt=""
           loading="lazy"
           decoding="async"
-          onError={() => setFailed(true)}
-          className="size-full object-cover"
+          onLoad={(e) => {
+            // Some catalogues return a 1px placeholder when the large size is missing.
+            if (!hiFailed && e.currentTarget.naturalWidth < 10) { setHiFailed(true); return; }
+            setLoaded(true);
+          }}
+          onError={() => (hiFailed || src === coverUrl ? setFailed(true) : setHiFailed(true))}
+          className={cn("size-full object-cover transition-[opacity,transform] duration-500 ease-out", loaded ? "opacity-100 scale-100" : "opacity-0 scale-[1.03]")}
         />
       ) : (
         <div className="flex size-full flex-col justify-between border-l-4 border-foreground/15 p-3">

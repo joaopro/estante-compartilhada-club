@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, redirect, useLocation, useNavigate } from "@tanstack/react-router";
 import { BookOpen, ClipboardList, LogOut, UserRound, Users, ShieldCheck, BarChart3, Settings } from "lucide-react";
 
 import { Logo, LogoMark } from "@/components/logo";
@@ -34,6 +34,7 @@ function AppShell() {
   const { user } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const pathname = useLocation({ select: (l) => l.pathname });
   const { data: profile } = useQuery(profileQuery(user.id));
   useEffect(() => {
     void supabase.rpc("generate_loan_due_reminders").then(({ error }) => {
@@ -113,7 +114,7 @@ function AppShell() {
       </header>
 
       <main className="app-main mx-auto min-h-[calc(100vh-64px)] max-w-7xl px-3 py-5 sm:px-6 sm:py-7 lg:px-8">
-        <Outlet />
+        <div key={pathname} className="page-enter"><Outlet /></div>
         <footer className="mt-12 border-t border-border/70 py-5 text-center">
           <p className="font-display text-base italic text-muted-foreground">
             “Um livro é um jardim que se carrega no bolso.”
