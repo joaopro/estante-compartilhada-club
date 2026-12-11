@@ -107,7 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/Imagem%20do%20ChatGPT%2010%20de%20dez.%20de%202026,%2023_54_28.png" },
-      { rel: "icon", href: "/Imagem%20do%20ChatGPT%2010%20de%20dez.%20de%202026,%2023_54_28.png", type: "image/png" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       {
         rel: "stylesheet",
         href: appCss,
