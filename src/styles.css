@@ -336,3 +336,9 @@ img { image-rendering: auto; }
 .nav-pill { transition: left 380ms cubic-bezier(.22,1,.36,1), width 380ms cubic-bezier(.22,1,.36,1), opacity 200ms ease; }
 .nav-tab svg { transition: transform 260ms cubic-bezier(.22,1,.36,1); }
 .nav-tab[data-status="active"] svg { transform: translateY(-2px) scale(1.1); }
+/* O indicador do menu anima mesmo com "reduzir movimento" do sistema ligado (é curto e sem rolagem). */
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill { transition-duration: 380ms !important; }
+  .nav-tab svg { transition-duration: 260ms !important; }
+  .page-enter { animation-duration: 200ms !important; }
+}
