@@ -331,3 +331,8 @@ body {
 button:active:not(:disabled), a:active { transform: scale(.98); }
 button, a { transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 120ms ease; }
 img { image-rendering: auto; }
+
+/* Indicador do menu desliza até a aba ativa. */
+.nav-pill { transition: left 380ms cubic-bezier(.22,1,.36,1), width 380ms cubic-bezier(.22,1,.36,1), opacity 200ms ease; }
+.nav-tab svg { transition: transform 260ms cubic-bezier(.22,1,.36,1); }
+.nav-tab[data-status="active"] svg { transform: translateY(-2px) scale(1.1); }
