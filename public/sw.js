@@ -1,4 +1,4 @@
-const CACHE_NAME = "estante-static-v4";
+const CACHE_NAME = "estante-static-v5";
 const APP_SHELL = [
   "/manifest.webmanifest",
   "/favicon.ico",
