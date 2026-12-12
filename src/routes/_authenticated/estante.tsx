@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Pencil, Trash2 } from "lucide-react";
+import { ChevronDown, Pencil, Trash2 } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { Search } from "lucide-react";
 import { toast } from "sonner";
@@ -100,6 +100,7 @@ function ShelfBook({ book }: { book: Book }) {
   const [year, setYear] = useState(book.published_year);
   const [isbn, setIsbn] = useState(book.isbn);
   const [category, setCategory] = useState(book.category ?? "");
+  const [expanded, setExpanded] = useState(false);
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ["books"] });
@@ -170,6 +171,30 @@ function ShelfBook({ book }: { book: Book }) {
       </h2>
       <p className="line-clamp-1 text-xs text-muted-foreground">{book.authors || "Autor não informado"}</p>
       {book.category && <Badge variant="secondary" className="mt-1 w-fit">{book.category}</Badge>}
+      <button
+        type="button"
+        aria-expanded={expanded}
+        aria-controls={`book-details-${book.id}`}
+        onClick={() => setExpanded((value) => !value)}
+        className="mt-2 inline-flex min-h-9 items-center gap-1 self-start rounded-full px-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        {expanded ? "Recolher detalhes" : "Ver detalhes"}
+        <ChevronDown className={`size-3.5 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`} />
+      </button>
+      <div
+        id={`book-details-${book.id}`}
+        aria-hidden={!expanded}
+        className={`grid transition-[grid-template-rows,opacity] duration-250 ease-out ${expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <dl className="mt-2 space-y-1 rounded-lg border border-border/70 bg-muted/35 p-2.5 text-xs">
+            <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Editora</dt><dd className="min-w-0 text-right font-medium">{book.publisher || "Não informada"}</dd></div>
+            <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Ano</dt><dd className="font-medium">{book.published_year || "—"}</dd></div>
+            <div className="flex justify-between gap-2"><dt className="text-muted-foreground">ISBN</dt><dd className="break-all text-right font-medium">{book.isbn || "—"}</dd></div>
+            <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Disponibilidade</dt><dd className="font-medium">{book.is_lent ? "Emprestado" : book.lendable ? "Disponível" : "Uso pessoal"}</dd></div>
+          </dl>
+        </div>
+      </div>
       <div className="mt-2 flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <Switch
