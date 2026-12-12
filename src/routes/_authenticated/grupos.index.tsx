@@ -33,7 +33,8 @@ function GroupsPage() {
   const [code, setCode] = useState(() => convite ?? "");
 
   const open = async (groupId: string) => {
-    await queryClient.invalidateQueries({ queryKey: ["groups"] });
+    // Navigate immediately; refresh the list cache in the background.
+    void queryClient.invalidateQueries({ queryKey: ["groups"] });
     await navigate({ to: "/grupos/$groupId", params: { groupId } });
   };
 
