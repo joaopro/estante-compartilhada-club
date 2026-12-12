@@ -37,15 +37,15 @@ const PILLARS = [
 function Index() {
   return (
     <div className="min-h-screen overflow-hidden bg-background">
-      <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
-        <div>
+      <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-4 sm:px-6 sm:py-5 lg:px-8">
+        <div className="min-w-0 shrink">
           <Logo />
-          <p className="ml-10 -mt-1 text-[9px] font-semibold tracking-[0.24em] text-muted-foreground uppercase">
+          <p className="ml-10 -mt-1 hidden text-[9px] font-semibold tracking-[0.24em] text-muted-foreground uppercase sm:block">
             biblioteca compartilhada
           </p>
         </div>
-        <Button asChild variant="outline" className="rounded-full border-primary/25 bg-card/70 px-5">
-          <Link to="/auth">Entrar na Estante</Link>
+        <Button asChild variant="outline" className="h-10 shrink-0 rounded-full border-primary/25 bg-card/70 px-4 text-sm sm:h-11 sm:px-5 sm:text-base">
+          <Link to="/auth"><span className="sm:hidden">Entrar</span><span className="hidden sm:inline">Entrar na Estante</span></Link>
         </Button>
       </header>
 
