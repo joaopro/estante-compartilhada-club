@@ -11,6 +11,11 @@ on:
 permissions:
   contents: write
 
+# Evita que execuções simultâneas disputem o push dos mesmos ícones.
+concurrency:
+  group: vectorize-logo-main
+  cancel-in-progress: false
+
 jobs:
   vectorize:
     runs-on: ubuntu-latest
@@ -84,4 +89,5 @@ jobs:
             exit 0
           fi
           git commit -m "Gera logo SVG vetorial multicolorida"
+          git pull --rebase origin main
           git push
