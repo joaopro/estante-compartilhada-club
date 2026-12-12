@@ -618,6 +618,7 @@ export type Database = {
           id: string
           owner_id: string
           purpose: string
+          received_at: string | null
           requested_at: string
           returned_at: string | null
           status: string
@@ -633,6 +634,7 @@ export type Database = {
           id?: string
           owner_id: string
           purpose: string
+          received_at?: string | null
           requested_at?: string
           returned_at?: string | null
           status?: string
@@ -647,6 +649,7 @@ export type Database = {
           id?: string
           owner_id?: string
           purpose?: string
+          received_at?: string | null
           requested_at?: string
           returned_at?: string | null
           status?: string
@@ -829,6 +832,7 @@ export type Database = {
           category: string | null
           cover_url: string | null
           created_at: string
+          finished_at: string | null
           id: string
           personal_collection: string | null
           status: string
@@ -844,6 +848,7 @@ export type Database = {
           category?: string | null
           cover_url?: string | null
           created_at?: string
+          finished_at?: string | null
           id?: string
           personal_collection?: string | null
           status?: string
@@ -858,6 +863,7 @@ export type Database = {
           category?: string | null
           cover_url?: string | null
           created_at?: string
+          finished_at?: string | null
           id?: string
           personal_collection?: string | null
           status?: string
@@ -876,6 +882,36 @@ export type Database = {
           },
           {
             foreignKeyName: "reader_library_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reading_goals: {
+        Row: {
+          target: number
+          updated_at: string
+          user_id: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          target: number
+          updated_at?: string
+          user_id: string
+          year: number
+        }
+        Update: {
+          target?: number
+          updated_at?: string
+          user_id?: string
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reading_goals_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"

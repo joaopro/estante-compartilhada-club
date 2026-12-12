@@ -43,6 +43,13 @@
       "when": 1796965061143,
       "tag": "0005_restrict_avatar_file_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797102326703,
+      "tag": "0006_loan_handover_and_reading_goals",
+      "breakpoints": true
     }
   ]
 }
