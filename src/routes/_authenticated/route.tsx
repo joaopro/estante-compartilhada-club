@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link, Outlet, redirect, useLocation, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
 import { BookOpen, ClipboardList, LogOut, UserRound, Users, ShieldCheck, BarChart3, Settings } from "lucide-react";
 
 import { Logo } from "@/components/logo";
@@ -34,7 +34,6 @@ function AppShell() {
   const { user } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const pathname = useLocation({ select: (l) => l.pathname });
   const { data: profile } = useQuery(profileQuery(user.id));
   useEffect(() => {
     void supabase.rpc("generate_loan_due_reminders").then(({ error }) => {
