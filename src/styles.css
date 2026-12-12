@@ -496,3 +496,93 @@ button:active:not(:disabled) svg {
     transform: none !important;
   }
 }
+
+
+/* Acabamento responsivo final: foco, modais e movimento com duração controlada. */
+:root {
+  --motion-quick: 120ms;
+  --motion-standard: 220ms;
+  --motion-reveal: 320ms;
+  --ease-interface: cubic-bezier(.22,1,.36,1);
+}
+
+html, body, #root {
+  max-width: 100%;
+}
+
+body {
+  overflow-x: clip;
+}
+
+button, a, [role="button"], input, select, textarea {
+  touch-action: manipulation;
+}
+
+button, [role="button"] {
+  transition-timing-function: var(--ease-interface);
+}
+
+button:active:not(:disabled), [role="button"]:active:not([aria-disabled="true"]) {
+  transform: scale(.975);
+}
+
+[data-slot="dialog-content"],
+[data-slot="alert-dialog-content"],
+[data-slot="sheet-content"] {
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 1rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+[data-slot="dialog-overlay"],
+[data-slot="alert-dialog-overlay"],
+[data-slot="sheet-overlay"] {
+  background-color: oklch(0.12 0.025 260 / 58%);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+[data-slot="tabs-list"] {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+[data-slot="tabs-list"]::-webkit-scrollbar {
+  display: none;
+}
+
+:where(button, a, input, select, textarea, [role="button"], summary):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  button, [role="button"], summary {
+    min-height: 2.5rem;
+  }
+
+  [data-slot="dialog-content"],
+  [data-slot="alert-dialog-content"] {
+    width: min(calc(100vw - 1rem), 32rem);
+    margin-inline: auto;
+  }
+
+  /* Não comprime texto pequeno nem deixa ações quebrarem de forma imprevisível. */
+  button {
+    text-wrap: pretty;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-quick: 1ms;
+    --motion-standard: 1ms;
+    --motion-reveal: 1ms;
+  }
+  button, a, [role="button"], [data-slot="card"],
+  button svg, a svg, [role="button"] svg {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+}
