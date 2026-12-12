@@ -41,12 +41,7 @@ async function cropGroupImage(file: File, zoom: number, offsetX: number, offsetY
 
 export const Route = createFileRoute("/_authenticated/grupos/$groupId")({
   head: () => pageHead("Grupo — Estante", "As estantes de quem participa deste grupo."),
-  loader: async ({ context, params }) => {
-    await Promise.all([
-      context.queryClient.ensureQueryData(groupQuery(params.groupId)),
-      context.queryClient.ensureQueryData(loansQuery()),
-    ]);
-  },
+  loader: ({ context, params }) => context.queryClient.ensureQueryData(groupQuery(params.groupId)),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: GroupPage,
@@ -56,7 +51,7 @@ function GroupPage() {
   const { groupId } = Route.useParams();
   const { user } = Route.useRouteContext();
   const { data } = useSuspenseQuery(groupQuery(groupId));
-  const { data: loans } = useSuspenseQuery(loansQuery());
+  const { data: loans = [] } = useQuery(loansQuery());
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [requesting, setRequesting] = useState<Book | null>(null);
