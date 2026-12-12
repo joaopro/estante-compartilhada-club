@@ -748,3 +748,18 @@ nav[aria-label="Principal"].fixed .nav-tab[data-status="active"] svg {
   .app-header .font-brand { letter-spacing: .015em; }
   [data-slot="card"] { border-radius: 1.1rem; }
 }
+
+
+/* Performance pass: favor inexpensive compositing on mobile and shorter feedback. */
+body { background-attachment: scroll; }
+.page-enter { animation: page-enter 110ms ease-out both; }
+@keyframes page-enter { from { opacity: .94; } to { opacity: 1; } }
+.nav-pill { transition-duration: 160ms; }
+@media (max-width: 767px) {
+  .app-header { background: var(--card); }
+  .nav-tab { min-height: 3.25rem; }
+  [data-slot="card"] { contain: layout style; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter { animation: none; }
+}
