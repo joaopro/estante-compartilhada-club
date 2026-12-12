@@ -52,7 +52,7 @@ export function BookCover({
             setLoaded(true);
           }}
           onError={() => (hiFailed || src === coverUrl ? setFailed(true) : setHiFailed(true))}
-          className={cn("size-full object-cover transition-[opacity,transform] duration-500 ease-out", loaded ? "opacity-100 scale-100" : "opacity-0 scale-[1.03]")}
+          className={cn("size-full object-cover transition-[opacity,transform,clip-path] duration-300 [transition-timing-function:cubic-bezier(.22,1,.36,1)]", loaded ? "opacity-100 scale-100 [clip-path:inset(0)]" : "opacity-0 scale-[1.04] [clip-path:inset(0_0_12%_0)]") }
         />
       ) : (
         <div className="flex size-full flex-col justify-between border-l-4 border-foreground/15 p-3">
