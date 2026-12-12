@@ -393,3 +393,106 @@ input, select, textarea {
     scroll-margin-bottom: calc(env(safe-area-inset-bottom) + 1rem);
   }
 }
+
+
+/* Polimento de interface inspirado nas referências: respostas rápidas, foco claro
+   e profundidade discreta sem adicionar bibliotecas ou trabalho ao JavaScript. */
+:root {
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --motion-emphasized: 320ms;
+  --ease-out-soft: cubic-bezier(.2,.8,.2,1);
+  --ease-spring: cubic-bezier(.2,1.35,.4,1);
+}
+
+button, a, [role="button"], [data-slot="card"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, [role="button"] {
+  transform-origin: center;
+  transition:
+    transform var(--motion-fast) var(--ease-out-soft),
+    color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-base) var(--ease-out-soft),
+    opacity var(--motion-fast) ease;
+}
+
+button:active:not(:disabled), [role="button"]:active:not([aria-disabled="true"]) {
+  transform: scale(.965);
+  transition-duration: 90ms;
+}
+
+a:active {
+  opacity: .84;
+}
+
+[data-slot="card"] {
+  transition:
+    transform var(--motion-base) var(--ease-out-soft),
+    box-shadow var(--motion-base) var(--ease-out-soft),
+    border-color var(--motion-base) ease,
+    background-color var(--motion-base) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-slot="card"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px -20px oklch(0.22 0.04 55 / 48%), 0 1px 0 oklch(1 0 0 / 60%) inset;
+    border-color: color-mix(in oklab, var(--border) 68%, var(--primary));
+  }
+
+  button:not(:disabled):hover {
+    box-shadow: 0 5px 16px -12px color-mix(in oklab, var(--primary) 55%, transparent);
+  }
+}
+
+/* Alvos de toque confortáveis no celular, preservando botões compactos de ícone. */
+@media (max-width: 767px) {
+  button:not([data-size="icon"]):not(.size-8):not(.size-9):not(.size-10) {
+    min-height: 2.625rem;
+  }
+
+  a, [role="button"] {
+    touch-action: manipulation;
+  }
+
+  [data-slot="card"] {
+    border-radius: min(var(--radius-xl), 1rem);
+  }
+}
+
+/* Camadas modais mais legíveis: o fundo perde destaque e o conteúdo ganha foco. */
+[data-slot="dialog-overlay"],
+[data-slot="alert-dialog-overlay],
+[data-slot="sheet-overlay"] {
+  background: oklch(0.12 0.025 260 / 58%);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+/* Ícones em botões acompanham o estado sem animações longas ou chamativas. */
+button svg, a svg, [role="button"] svg {
+  transition: transform var(--motion-base) var(--ease-out-soft), opacity var(--motion-fast) ease;
+}
+
+button:active:not(:disabled) svg {
+  transform: scale(.92);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: max(.25rem, var(--radius-sm));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button, a, [role="button"], [data-slot="card"],
+  button svg, a svg, [role="button"] svg {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    transform: none !important;
+  }
+}
