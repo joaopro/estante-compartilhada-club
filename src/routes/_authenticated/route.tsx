@@ -81,8 +81,8 @@ function AppShell() {
 
 
   return (
-    <div className="min-h-screen bg-background pb-20 md:pb-0">
-      <header className="app-header sticky top-0 z-30 bg-card/95 shadow-sm backdrop-blur-xl">
+    <div className="min-h-[100dvh] bg-background pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
+      <header className="app-header sticky top-0 z-30 bg-card/95 pt-[env(safe-area-inset-top)] shadow-sm backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-3 sm:px-5 lg:px-7">
           <Link to="/estante" aria-label="Estante, minha estante" className="shrink-0">
             <span className="hidden sm:inline-flex"><Logo className="[&>svg]:size-7 [&>span]:text-lg" /></span>
@@ -136,7 +136,7 @@ function AppShell() {
         </div>
       </header>
 
-      <main className="app-main mx-auto min-h-[calc(100vh-64px)] max-w-7xl px-3 py-5 sm:px-6 sm:py-7 lg:px-8">
+      <main className="app-main mx-auto min-h-[calc(100dvh-4rem-env(safe-area-inset-top))] max-w-7xl px-3 py-5 sm:px-6 sm:py-7 lg:px-8">
         <div key={pathname} className="page-enter"><Outlet /></div>
         <footer className="mt-12 border-t border-border/70 py-5 text-center">
           <p className="font-display text-base italic text-muted-foreground">
@@ -151,7 +151,7 @@ function AppShell() {
       <nav
         ref={mobileNav}
         aria-label="Principal"
-        className={`fixed inset-x-0 bottom-0 z-30 grid ${isPlatformAdmin ? "grid-cols-4" : "grid-cols-3"} border-t border-border bg-card/95 px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_28px_-22px_rgba(38,30,20,0.65)] backdrop-blur-xl md:hidden`}
+        className={`fixed inset-x-0 bottom-0 z-30 grid ${isPlatformAdmin ? "grid-cols-4" : "grid-cols-3"} border-t border-border bg-card/95 px-1 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-8px_28px_-22px_rgba(38,30,20,0.65)] backdrop-blur-xl md:hidden`}
       >
         <span
           aria-hidden="true"
