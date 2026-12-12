@@ -184,7 +184,7 @@ function ShelfBook({ book }: { book: Book }) {
       <div
         id={`book-details-${book.id}`}
         aria-hidden={!expanded}
-        className={`grid transition-[grid-template-rows,opacity] duration-250 ease-out ${expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+        className={`grid transition-[grid-template-rows,opacity] duration-[250ms] ease-out ${expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
       >
         <div className="min-h-0 overflow-hidden">
           <dl className="mt-2 space-y-1 rounded-lg border border-border/70 bg-muted/35 p-2.5 text-xs">
