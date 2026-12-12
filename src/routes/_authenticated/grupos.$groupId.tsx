@@ -101,6 +101,7 @@ function GroupPage() {
   });
   const readingListsQuery = useQuery({
     queryKey: ["group-reading-lists", groupId],
+    enabled: activeTab === "listas",
     queryFn: async () => {
       const { data, error } = await (supabase as any).from("group_reading_lists").select("*, items:group_reading_list_items(*, progress:group_reading_progress(*))").eq("group_id", groupId).order("created_at", { ascending: false });
       if (error) throw error;
@@ -166,6 +167,7 @@ function GroupPage() {
   });
   const materialsQuery = useQuery({
     queryKey: ["group-formation-materials", groupId],
+    enabled: activeTab === "formacao",
     queryFn: async () => {
       const { data, error } = await supabase.from("group_formation_materials").select("*").eq("group_id", groupId).order("created_at", { ascending: false });
       if (error) throw error;
