@@ -13,7 +13,11 @@ export type LoanView = Loan & {
   book: Pick<Book, "id" | "title" | "authors" | "cover_url"> | null;
   ownerName: string;
   borrowerName: string;
+  ownerWhatsapp: string | null;
+  borrowerWhatsapp: string | null;
 };
+
+export type ReadingEntry = Pick<Tables<"reader_library">, "id" | "book_id" | "status" | "finished_at">;
 
 export type GroupMember = { userId: string; name: string; avatarUrl: string | null; joinedAt: string; role: string };
 
@@ -24,12 +28,14 @@ export function displayName(name: string | null | undefined): string {
   return trimmed ? trimmed : "Alguém do grupo";
 }
 
-async function profilesFor(ids: string[]): Promise<Map<string, { name: string; avatarUrl: string | null }>> {
-  const profiles = new Map<string, { name: string; avatarUrl: string | null }>();
+type ProfileSummary = { name: string; avatarUrl: string | null; whatsapp: string | null };
+
+async function profilesFor(ids: string[]): Promise<Map<string, ProfileSummary>> {
+  const profiles = new Map<string, ProfileSummary>();
   if (ids.length === 0) return profiles;
-  const { data, error } = await supabase.from("profiles").select("id, display_name, avatar_url").in("id", ids);
+  const { data, error } = await supabase.from("profiles").select("id, display_name, avatar_url, whatsapp").in("id", ids);
   if (error) throw error;
-  for (const p of data) profiles.set(p.id, { name: p.display_name, avatarUrl: p.avatar_url });
+  for (const p of data) profiles.set(p.id, { name: p.display_name, avatarUrl: p.avatar_url, whatsapp: p.whatsapp });
   return profiles;
 }
 
@@ -147,6 +153,38 @@ export const loansQuery = () =>
         book: books.get(l.book_id) ?? null,
         ownerName: displayName(profiles.get(l.owner_id)?.name),
         borrowerName: displayName(profiles.get(l.borrower_id)?.name),
+        ownerWhatsapp: profiles.get(l.owner_id)?.whatsapp ?? null,
+        borrowerWhatsapp: profiles.get(l.borrower_id)?.whatsapp ?? null,
       }));
+    },
+  });
+
+/** The reader's own notes on what they want to read, are reading and have read. */
+export const readingEntriesQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["reading", userId],
+    queryFn: async (): Promise<ReadingEntry[]> => {
+      const { data, error } = await supabase
+        .from("reader_library")
+        .select("id, book_id, status, finished_at")
+        .eq("user_id", userId);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+/** How many books the reader wants to read in a year, or null when no goal is set. */
+export const readingGoalQuery = (userId: string, year: number) =>
+  queryOptions({
+    queryKey: ["reading-goal", userId, year],
+    queryFn: async (): Promise<number | null> => {
+      const { data, error } = await supabase
+        .from("reading_goals")
+        .select("target")
+        .eq("user_id", userId)
+        .eq("year", year)
+        .maybeSingle();
+      if (error) throw error;
+      return data?.target ?? null;
     },
   });

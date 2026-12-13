@@ -3,9 +3,16 @@
 
 export type LoanStatus = "pending" | "approved" | "rejected" | "cancelled" | "returned";
 export type LoanRole = "owner" | "borrower";
-export type LoanAction = { to: LoanStatus; label: string };
+/** What a loan looks like to people: an approved loan is either waiting for the handover or in the reader's hands. */
+export type LoanStage = "pending" | "awaiting_delivery" | "lent" | "rejected" | "cancelled" | "returned";
+export type LoanState = { status: string; received_at: string | null };
+export type LoanAction =
+  | { kind: "status"; to: LoanStatus; label: string }
+  | { kind: "confirm_receipt"; label: string };
 
 export const MAX_LOAN_DAYS = 365;
+/** A reminder shows from this many days before the due date. */
+export const DUE_SOON_DAYS = 3;
 
 export const STATUS_LABELS: Record<LoanStatus, string> = {
   pending: "Aguardando resposta",
@@ -15,25 +22,76 @@ export const STATUS_LABELS: Record<LoanStatus, string> = {
   returned: "Devolvido",
 };
 
+export const STAGE_LABELS: Record<LoanStage, string> = {
+  pending: "Aguardando resposta",
+  awaiting_delivery: "Aguardando entrega",
+  lent: "Emprestado",
+  rejected: "Recusado",
+  cancelled: "Cancelado",
+  returned: "Devolvido",
+};
+
 export function statusLabel(status: string): string {
   return status in STATUS_LABELS ? STATUS_LABELS[status as LoanStatus] : status;
 }
 
-/** What each side may do next: the owner answers and confirms the return, the borrower may only cancel. */
-export function allowedActions(status: string, role: LoanRole): LoanAction[] {
-  if (status === "pending" && role === "owner") {
+export function loanStage(loan: LoanState): LoanStage | null {
+  if (loan.status === "approved") return loan.received_at ? "lent" : "awaiting_delivery";
+  return loan.status in STATUS_LABELS ? (loan.status as LoanStage) : null;
+}
+
+export function stageLabel(loan: LoanState): string {
+  const stage = loanStage(loan);
+  return stage ? STAGE_LABELS[stage] : loan.status;
+}
+
+/**
+ * What each side may do next. The owner answers the request; the reader confirms having received the
+ * book, which is when the deadline starts; either may give up before the handover; the owner confirms the return.
+ */
+export function allowedActions(loan: LoanState, role: LoanRole): LoanAction[] {
+  const stage = loanStage(loan);
+  if (stage === "pending" && role === "owner") {
     return [
-      { to: "approved", label: "Aprovar" },
-      { to: "rejected", label: "Recusar" },
+      { kind: "status", to: "approved", label: "Aprovar" },
+      { kind: "status", to: "rejected", label: "Recusar" },
     ];
   }
-  if (status === "pending" && role === "borrower") {
-    return [{ to: "cancelled", label: "Cancelar pedido" }];
+  if (stage === "pending" && role === "borrower") {
+    return [{ kind: "status", to: "cancelled", label: "Cancelar pedido" }];
   }
-  if (status === "approved" && role === "owner") {
-    return [{ to: "returned", label: "Marcar como devolvido" }];
+  if (stage === "awaiting_delivery" && role === "borrower") {
+    return [
+      { kind: "confirm_receipt", label: "Recebi o livro" },
+      { kind: "status", to: "cancelled", label: "Desistir do empréstimo" },
+    ];
+  }
+  if (stage === "awaiting_delivery" && role === "owner") {
+    return [{ kind: "status", to: "cancelled", label: "Cancelar empréstimo" }];
+  }
+  if (stage === "lent" && role === "owner") {
+    return [{ kind: "status", to: "returned", label: "Marcar como devolvido" }];
   }
   return [];
+}
+
+export type DueStatus = { kind: "overdue" | "today" | "soon" | "ok"; days: number };
+
+/** How far a YYYY-MM-DD due date is from today (also YYYY-MM-DD). `days` is always positive. */
+export function dueStatus(dueDate: string, today: string): DueStatus {
+  const diff = Math.round(
+    (new Date(`${dueDate}T12:00:00Z`).getTime() - new Date(`${today}T12:00:00Z`).getTime()) / 86_400_000,
+  );
+  if (diff < 0) return { kind: "overdue", days: -diff };
+  if (diff === 0) return { kind: "today", days: 0 };
+  return { kind: diff <= DUE_SOON_DAYS ? "soon" : "ok", days: diff };
+}
+
+/** Today's date as YYYY-MM-DD in the reader's own timezone. */
+export function todayISO(now: Date = new Date()): string {
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
 }
 
 /** Returns the problem with a loan request, or null when it can be sent. */

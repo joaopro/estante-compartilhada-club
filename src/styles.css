@@ -763,3 +763,78 @@ body { background-attachment: scroll; }
 @media (prefers-reduced-motion: reduce) {
   .page-enter { animation: none; }
 }
+
+
+/* Livraria clássica: prateleiras de madeira e a cor do WhatsApp. */
+@theme inline {
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-foreground: var(--whatsapp-foreground);
+  --color-wood-light: var(--wood-light);
+}
+:root {
+  --whatsapp: oklch(0.55 0.15 152);
+  --whatsapp-foreground: oklch(0.99 0.01 150);
+  --wood: oklch(0.36 0.065 52);
+  --wood-light: oklch(0.55 0.085 60);
+}
+.dark {
+  --whatsapp: oklch(0.66 0.16 152);
+  --whatsapp-foreground: oklch(0.16 0.03 150);
+  --wood: oklch(0.3 0.05 52);
+  --wood-light: oklch(0.44 0.07 58);
+}
+
+/* Each grid row is one shelf: the plank is painted by the repeating background, so rows stay
+   continuous however many books the last one holds. */
+.bookshelf {
+  --shelf-row: 11.5rem;
+  --shelf-plank: 0.8rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  grid-auto-rows: var(--shelf-row);
+  padding-inline: 0.6rem;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  border: 1px solid color-mix(in oklab, var(--wood) 40%, var(--border));
+  background-color: color-mix(in oklab, var(--wood) 10%, var(--card));
+  background-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--shelf-row) - var(--shelf-plank) - 1.4rem),
+    color-mix(in oklab, var(--wood) 26%, transparent) calc(var(--shelf-row) - var(--shelf-plank)),
+    var(--wood-light) calc(var(--shelf-row) - var(--shelf-plank)),
+    var(--wood) calc(var(--shelf-row) - 0.12rem),
+    color-mix(in oklab, var(--wood) 70%, black) var(--shelf-row)
+  );
+  background-size: 100% var(--shelf-row);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--wood) 14%, transparent), var(--shadow-book);
+}
+.bookshelf > li {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  padding-bottom: var(--shelf-plank);
+}
+.bookshelf-book {
+  position: relative;
+  display: block;
+  height: calc(var(--shelf-row) - var(--shelf-plank) - 1.5rem);
+  aspect-ratio: 2 / 3;
+  transform-origin: bottom center;
+  transition: transform 240ms cubic-bezier(.22,1,.36,1), filter 240ms ease;
+}
+.bookshelf-book:hover,
+.bookshelf-book:focus-visible {
+  transform: translateY(-0.5rem) rotate(-1.5deg);
+  filter: drop-shadow(0 0.6rem 0.5rem color-mix(in oklab, var(--wood) 45%, transparent));
+}
+.bookshelf-book:active:not(:disabled) { transform: translateY(-0.2rem) scale(.98); }
+@media (min-width: 640px) {
+  .bookshelf {
+    --shelf-row: 14.5rem;
+    --shelf-plank: 0.95rem;
+    grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+    padding-inline: 1rem;
+  }
+}
