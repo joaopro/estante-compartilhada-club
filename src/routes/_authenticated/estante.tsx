@@ -1,38 +1,42 @@
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { ChevronDown, Pencil, Trash2 } from "lucide-react";
-import { useMemo, useState, type FormEvent } from "react";
-import { Search } from "lucide-react";
-import { toast } from "sonner";
+import { LayoutGrid, LibraryBig, Search } from "lucide-react";
+import { useMemo, useState } from "react";
+import { z } from "zod";
 
 import { AddBookDialog } from "@/components/add-book-dialog";
 import { BookCover } from "@/components/book-cover";
+import { BookSheet, READING_OPTIONS } from "@/components/book-sheet";
+import { ReadingGoalCard } from "@/components/reading-goal-card";
 import { RouteError, RouteNotFound } from "@/components/route-states";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { supabase } from "@/integrations/supabase/client";
-import { friendlyError } from "@/lib/errors";
-import { myBooksQuery, type Book } from "@/lib/queries";
+import { myBooksQuery, readingEntriesQuery, readingGoalQuery, type Book } from "@/lib/queries";
 import { pageHead } from "@/lib/seo";
 
+const VIEWS = [
+  { value: "prateleira", label: "Prateleira", icon: LibraryBig },
+  { value: "catalogo", label: "Catálogo", icon: LayoutGrid },
+] as const;
+type View = (typeof VIEWS)[number]["value"];
+
+const SORTS = [
+  { value: "recent", label: "Mais recentes" },
+  { value: "title", label: "Título (A–Z)" },
+  { value: "author", label: "Autor (A–Z)" },
+];
+
+const READING_FILTERS = [...READING_OPTIONS, { value: "not_started", label: "Sem marcação" }];
+
 export const Route = createFileRoute("/_authenticated/estante")({
+  validateSearch: z.object({ view: z.string().optional() }),
   head: () => pageHead("Minha estante — Estante", "Todos os livros que você tem, catalogados."),
-  loader: ({ context }) => context.queryClient.ensureQueryData(myBooksQuery(context.user.id)),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(myBooksQuery(context.user.id)),
+      context.queryClient.ensureQueryData(readingEntriesQuery(context.user.id)),
+      context.queryClient.ensureQueryData(readingGoalQuery(context.user.id, new Date().getFullYear())),
+    ]),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: ShelfPage,
@@ -40,19 +44,41 @@ export const Route = createFileRoute("/_authenticated/estante")({
 
 function ShelfPage() {
   const { user } = Route.useRouteContext();
+  const navigate = Route.useNavigate();
+  const search = Route.useSearch();
+  const view: View = search.view === "catalogo" ? "catalogo" : "prateleira";
+  const year = new Date().getFullYear();
   const { data: books } = useSuspenseQuery(myBooksQuery(user.id));
+  const { data: entries } = useSuspenseQuery(readingEntriesQuery(user.id));
   const lendableCount = books.filter((b) => b.lendable).length;
-  const [search, setSearch] = useState("");
+  const [term, setTerm] = useState("");
   const [category, setCategory] = useState("all");
   const [availability, setAvailability] = useState("all");
-  const categories = useMemo(() => [...new Set(books.map((book) => book.category).filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b, "pt-BR")), [books]);
-  const filteredBooks = useMemo(() => books.filter((book) => {
-    const term = search.trim().toLocaleLowerCase("pt-BR");
-    const matchesSearch = !term || `${book.title} ${book.authors} ${book.isbn}`.toLocaleLowerCase("pt-BR").includes(term);
-    const matchesCategory = category === "all" || book.category === category;
-    const matchesAvailability = availability === "all" || (availability === "lendable" && book.lendable) || (availability === "not_lendable" && !book.lendable) || (availability === "lent" && book.is_lent);
-    return matchesSearch && matchesCategory && matchesAvailability;
-  }), [books, search, category, availability]);
+  const [readingFilter, setReadingFilter] = useState("all");
+  const [sort, setSort] = useState("recent");
+  const [sheet, setSheet] = useState<{ id: string; open: boolean } | null>(null);
+
+  const readingByBook = useMemo(() => new Map(entries.map((entry) => [entry.book_id, entry.status])), [entries]);
+  const categories = useMemo(
+    () => [...new Set(books.map((book) => book.category).filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b, "pt-BR")),
+    [books],
+  );
+  const filteredBooks = useMemo(() => {
+    const needle = term.trim().toLocaleLowerCase("pt-BR");
+    const list = books.filter((book) => {
+      const matchesSearch = !needle || `${book.title} ${book.authors} ${book.isbn}`.toLocaleLowerCase("pt-BR").includes(needle);
+      const matchesCategory = category === "all" || book.category === category;
+      const matchesAvailability = availability === "all" || (availability === "lendable" && book.lendable) || (availability === "not_lendable" && !book.lendable) || (availability === "lent" && book.is_lent);
+      const matchesReading = readingFilter === "all" || (readingByBook.get(book.id) ?? "not_started") === readingFilter;
+      return matchesSearch && matchesCategory && matchesAvailability && matchesReading;
+    });
+    if (sort === "title") return [...list].sort((a, b) => a.title.localeCompare(b.title, "pt-BR"));
+    if (sort === "author") return [...list].sort((a, b) => a.authors.localeCompare(b.authors, "pt-BR"));
+    return list;
+  }, [books, term, category, availability, readingFilter, readingByBook, sort]);
+
+  const selectClass = "h-10 min-w-0 rounded-md border border-input bg-background px-3 text-sm";
+  const openBook = (book: Book) => setSheet({ id: book.id, open: true });
 
   return (
     <div>
@@ -68,8 +94,10 @@ function ShelfPage() {
         <AddBookDialog userId={user.id} />
       </div>
 
+      <div className="mt-5"><ReadingGoalCard userId={user.id} year={year} /></div>
+
       {books.length === 0 ? (
-        <div className="mt-10 rounded-xl border border-dashed bg-card p-10 text-center">
+        <div className="mt-6 rounded-xl border border-dashed bg-card p-10 text-center">
           <h2 className="text-xl font-semibold">Comece pelo livro mais perto de você</h2>
           <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
             Toque em “Adicionar livro” e leia o código de barras da contracapa. O resto a Estante
@@ -78,215 +106,94 @@ function ShelfPage() {
         </div>
       ) : (
         <>
-          <div className="mt-6 grid gap-3 rounded-xl border bg-card p-3 sm:grid-cols-[minmax(0,1fr)_190px_190px]">
-            <div className="relative"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por título, autor ou ISBN…" className="pl-9" aria-label="Buscar livros na estante" /></div>
-            <select aria-label="Filtrar por categoria" value={category} onChange={(event) => setCategory(event.target.value)} className="h-10 rounded-md border border-input bg-background px-3 text-sm"><option value="all">Todas as categorias</option>{categories.map((item) => <option key={item} value={item}>{item}</option>)}</select>
-            <select aria-label="Filtrar por disponibilidade" value={availability} onChange={(event) => setAvailability(event.target.value)} className="h-10 rounded-md border border-input bg-background px-3 text-sm"><option value="all">Qualquer disponibilidade</option><option value="lendable">Posso emprestar</option><option value="not_lendable">Não empresto</option><option value="lent">Já emprestados</option></select>
+          <div className="mt-5 grid gap-3 rounded-xl border bg-card p-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))]">
+            <div className="relative sm:col-span-2 lg:col-span-1">
+              <Search className="absolute left-3 top-3 size-4 text-muted-foreground" />
+              <Input value={term} onChange={(event) => setTerm(event.target.value)} placeholder="Buscar por título, autor ou ISBN…" className="h-10 pl-9" aria-label="Buscar livros na estante" />
+            </div>
+            <select aria-label="Filtrar por categoria" value={category} onChange={(event) => setCategory(event.target.value)} className={selectClass}>
+              <option value="all">Todas as categorias</option>
+              {categories.map((item) => <option key={item} value={item}>{item}</option>)}
+            </select>
+            <select aria-label="Filtrar por disponibilidade" value={availability} onChange={(event) => setAvailability(event.target.value)} className={selectClass}>
+              <option value="all">Qualquer disponibilidade</option>
+              <option value="lendable">Posso emprestar</option>
+              <option value="not_lendable">Não empresto</option>
+              <option value="lent">Já emprestados</option>
+            </select>
+            <select aria-label="Filtrar por leitura" value={readingFilter} onChange={(event) => setReadingFilter(event.target.value)} className={selectClass}>
+              <option value="all">Qualquer leitura</option>
+              {READING_FILTERS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+            </select>
+            <select aria-label="Ordenar livros" value={sort} onChange={(event) => setSort(event.target.value)} className={selectClass}>
+              {SORTS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+            </select>
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">{filteredBooks.length} de {books.length} livros</p>
-          {filteredBooks.length ? <ul className="mt-5 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">{filteredBooks.map((book) => <ShelfBook key={book.id} book={book} />)}</ul> : <p className="mt-8 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Nenhum livro corresponde a esses filtros. Tente outra busca.</p>}
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-muted-foreground">{filteredBooks.length} de {books.length} livros</p>
+            <div role="group" aria-label="Modo de visualização" className="inline-flex rounded-full border bg-card p-1">
+              {VIEWS.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  aria-pressed={view === item.value}
+                  onClick={() => void navigate({ to: ".", search: (prev) => ({ ...prev, view: item.value }), replace: true })}
+                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold ${view === item.value ? "bg-primary text-primary-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
+                >
+                  <item.icon className="size-4" aria-hidden="true" />
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {filteredBooks.length === 0 ? (
+            <p className="mt-6 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Nenhum livro corresponde a esses filtros. Tente outra busca.</p>
+          ) : view === "prateleira" ? (
+            <ul aria-label="Livros na prateleira" className="bookshelf mt-4">
+              {filteredBooks.map((book) => (
+                <li key={book.id}>
+                  <button type="button" className="bookshelf-book rounded-sm" title={book.title} aria-label={`Abrir a ficha de ${book.title}`} onClick={() => openBook(book)}>
+                    <BookCover title={book.title} coverUrl={book.cover_url} />
+                    {book.is_lent && <span className="absolute inset-x-0 bottom-0 bg-ember/95 py-0.5 text-center text-[10px] font-semibold text-ember-foreground">Emprestado</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul aria-label="Livros no catálogo" className="mt-5 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-5">
+              {filteredBooks.map((book) => {
+                const reading = READING_OPTIONS.find((option) => option.value === readingByBook.get(book.id));
+                return (
+                  <li key={book.id} className="min-w-0">
+                    <button type="button" aria-label={`Abrir a ficha de ${book.title}`} onClick={() => openBook(book)} className="group block w-full rounded-md text-left">
+                      <div className="relative transition-transform duration-200 group-hover:-translate-y-1">
+                        <BookCover title={book.title} coverUrl={book.cover_url} />
+                        {book.is_lent && <Badge className="absolute top-2 left-2 bg-ember text-ember-foreground">Emprestado</Badge>}
+                      </div>
+                      <h2 className="mt-3 line-clamp-2 font-sans text-sm leading-snug font-semibold">{book.title}</h2>
+                      <p className="line-clamp-1 text-xs text-muted-foreground">{book.authors || "Autor não informado"}</p>
+                    </button>
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {!book.is_lent && <Badge variant="outline">{book.lendable ? "Disponível" : "Uso pessoal"}</Badge>}
+                      {reading && <Badge variant="secondary">{reading.label}</Badge>}
+                      {book.category && <Badge variant="secondary">{book.category}</Badge>}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </>
       )}
+
+      <BookSheet
+        book={sheet ? books.find((book) => book.id === sheet.id) : undefined}
+        open={Boolean(sheet?.open)}
+        userId={user.id}
+        onOpenChange={(open) => setSheet((current) => (current ? { ...current, open } : current))}
+      />
     </div>
-  );
-}
-
-function ShelfBook({ book }: { book: Book }) {
-  const queryClient = useQueryClient();
-  const [editing, setEditing] = useState(false);
-  const [title, setTitle] = useState(book.title);
-  const [authors, setAuthors] = useState(book.authors);
-  const [publisher, setPublisher] = useState(book.publisher);
-  const [year, setYear] = useState(book.published_year);
-  const [isbn, setIsbn] = useState(book.isbn);
-  const [category, setCategory] = useState(book.category ?? "");
-  const [expanded, setExpanded] = useState(false);
-
-  const refresh = async () => {
-    await queryClient.invalidateQueries({ queryKey: ["books"] });
-    await queryClient.invalidateQueries({ queryKey: ["group"] });
-  };
-
-  const setLendable = useMutation({
-    mutationFn: async (lendable: boolean) => {
-      const { error } = await supabase.from("books").update({ lendable }).eq("id", book.id);
-      if (error) throw error;
-    },
-    onSuccess: refresh,
-    onError: (e) => toast.error(friendlyError(e)),
-  });
-
-  const update = useMutation({
-    mutationFn: async () => {
-      const cleanTitle = title.trim();
-      if (!cleanTitle) throw new Error("Informe o título do livro.");
-      const { error } = await supabase.from("books").update({
-        title: cleanTitle,
-        authors: authors.trim(),
-        publisher: publisher.trim(),
-        published_year: year.trim(),
-        isbn: isbn.trim(),
-        category: category || null,
-      }).eq("id", book.id);
-      if (error) throw error;
-    },
-    onSuccess: async () => {
-      await refresh();
-      setEditing(false);
-      toast.success("Informações do livro atualizadas.");
-    },
-    onError: (e) => toast.error(friendlyError(e)),
-  });
-
-  const remove = useMutation({
-    mutationFn: async () => {
-      const { error } = await supabase.from("books").delete().eq("id", book.id);
-      if (error) throw error;
-    },
-    onSuccess: async () => {
-      await refresh();
-      await queryClient.invalidateQueries({ queryKey: ["loans"] });
-      toast.success("Livro removido da estante.");
-    },
-    onError: (e) => toast.error(friendlyError(e)),
-  });
-
-  function handleEdit(e: FormEvent) {
-    e.preventDefault();
-    update.mutate();
-  }
-
-  const switchId = `lend-${book.id}`;
-
-  return (
-    <li className="flex flex-col">
-      <div className="relative">
-        <BookCover title={book.title} coverUrl={book.cover_url} />
-        {book.is_lent && (
-          <Badge className="absolute top-2 left-2 bg-ember text-ember-foreground">Emprestado</Badge>
-        )}
-      </div>
-      <h2 className="mt-3 line-clamp-2 font-sans text-sm leading-snug font-semibold">
-        {book.title}
-      </h2>
-      <p className="line-clamp-1 text-xs text-muted-foreground">{book.authors || "Autor não informado"}</p>
-      {book.category && <Badge variant="secondary" className="mt-1 w-fit">{book.category}</Badge>}
-      <button
-        type="button"
-        aria-expanded={expanded}
-        aria-controls={`book-details-${book.id}`}
-        onClick={() => setExpanded((value) => !value)}
-        className="mt-2 inline-flex min-h-9 items-center gap-1 self-start rounded-full px-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
-        {expanded ? "Recolher detalhes" : "Ver detalhes"}
-        <ChevronDown className={`size-3.5 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`} />
-      </button>
-      <div
-        id={`book-details-${book.id}`}
-        aria-hidden={!expanded}
-        className={`grid transition-[grid-template-rows,opacity] duration-[250ms] ease-out ${expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
-      >
-        <div className="min-h-0 overflow-hidden">
-          <dl className="mt-2 space-y-1 rounded-lg border border-border/70 bg-muted/35 p-2.5 text-xs">
-            <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Editora</dt><dd className="min-w-0 text-right font-medium">{book.publisher || "Não informada"}</dd></div>
-            <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Ano</dt><dd className="font-medium">{book.published_year || "—"}</dd></div>
-            <div className="flex justify-between gap-2"><dt className="text-muted-foreground">ISBN</dt><dd className="break-all text-right font-medium">{book.isbn || "—"}</dd></div>
-            <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Disponibilidade</dt><dd className="font-medium">{book.is_lent ? "Emprestado" : book.lendable ? "Disponível" : "Uso pessoal"}</dd></div>
-          </dl>
-        </div>
-      </div>
-      <div className="mt-2 flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <Switch
-            id={switchId}
-            checked={book.lendable}
-            disabled={setLendable.isPending}
-            onCheckedChange={(v) => setLendable.mutate(v)}
-          />
-          <Label htmlFor={switchId} className="truncate text-xs font-normal text-muted-foreground">
-            {book.lendable ? "Empresto" : "Não empresto"}
-          </Label>
-        </div>
-        <div className="flex shrink-0 items-center">
-          <Dialog open={editing} onOpenChange={(open) => {
-            setEditing(open);
-            if (open) {
-              setTitle(book.title);
-              setAuthors(book.authors);
-              setPublisher(book.publisher);
-              setYear(book.published_year);
-              setIsbn(book.isbn);
-              setCategory(book.category ?? "");
-            }
-          }}>
-            <DialogTrigger asChild>
-              <Button variant="ghost" size="icon" className="size-8" aria-label={`Editar ${book.title}`}>
-                <Pencil />
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Editar livro</DialogTitle>
-                <DialogDescription>Atualize os dados bibliográficos da sua edição.</DialogDescription>
-              </DialogHeader>
-              <form onSubmit={handleEdit} className="space-y-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor={`title-${book.id}`}>Título</Label>
-                  <Input id={`title-${book.id}`} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={300} required />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor={`authors-${book.id}`}>Autores</Label>
-                  <Input id={`authors-${book.id}`} value={authors} onChange={(e) => setAuthors(e.target.value)} />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor={`publisher-${book.id}`}>Editora</Label>
-                  <Input id={`publisher-${book.id}`} value={publisher} onChange={(e) => setPublisher(e.target.value)} />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor={`category-${book.id}`}>Categoria</Label>
-                  <select id={`category-${book.id}`} value={category} onChange={(e) => setCategory(e.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
-                    <option value="">Sem categoria</option>
-                    {["Fantasia", "Ficção científica", "Romance", "História", "Filosofia", "Religião", "Biografia", "Literatura clássica", "Suspense", "Poesia", "Autoajuda", "Infantil", "Didático", "Outros"].map((item) => <option key={item} value={item}>{item}</option>)}
-                  </select>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <Label htmlFor={`year-${book.id}`}>Ano</Label>
-                    <Input id={`year-${book.id}`} value={year} onChange={(e) => setYear(e.target.value)} maxLength={4} />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor={`isbn-${book.id}`}>ISBN</Label>
-                    <Input id={`isbn-${book.id}`} value={isbn} onChange={(e) => setIsbn(e.target.value)} maxLength={20} />
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button type="button" variant="ghost" onClick={() => setEditing(false)}>Cancelar</Button>
-                  <Button type="submit" disabled={update.isPending}>Salvar alterações</Button>
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="ghost" size="icon" className="size-8" aria-label={`Remover ${book.title}`}>
-                <Trash2 />
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Remover “{book.title}”?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  O livro sai da sua estante e o histórico de empréstimos dele é apagado.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Manter</AlertDialogCancel>
-                <AlertDialogAction onClick={() => remove.mutate()}>Remover</AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </div>
-      </div>
-    </li>
   );
 }
