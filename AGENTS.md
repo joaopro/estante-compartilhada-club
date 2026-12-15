@@ -33,6 +33,10 @@ use the editor.
 - Signed-in pages live under `src/routes/_authenticated/` and read/write through the browser Supabase client; RLS is the access control. Why: no privileged work is needed, so no server functions.
 - Query definitions live in `src/lib/queries.ts`; routes load them with `ensureQueryData` + `useSuspenseQuery`. Why: one place for keys to invalidate.
 - Loan rules (who may approve, cancel, return; lendable/lent checks) are enforced by triggers on `public.loans`; `src/lib/loan-rules.ts` mirrors them only to decide which buttons to show. Why: the UI must never be the authority.
+- The `loans_before_update` trigger discards every client-sent column except a status change or a first `received_at` (receipt confirmation); it sets all dates itself, and `decide_loan_extension` changes the deadline through the `app.loan_extension` setting. Why: the table grant lets either party update the row, so the trigger is the only guard on dates.
+- An approved loan has two stages derived from `received_at` (`loanStage` in `loan-rules.ts`), not extra status values. Why: `status` values are shared with history, notifications and statistics.
+- WhatsApp contact is a plain `wa.me` link built by `src/lib/whatsapp.ts` from `profiles.whatsapp`; no messaging connector. Why: the person sends the message themselves.
+- Reading status and the yearly goal live in `reader_library` (`status`, `finished_at`) and `reading_goals`; counting rules are in `src/lib/reading-goal.ts`.
 - `books.is_lent` is written only by the loan triggers (no client grant). Why: availability must follow approved loans.
 - Groups are created and joined only through the `create_group` / `join_group` database functions. Why: non-members cannot read a group to join it.
 - User-facing database errors are raised with code `P0001` and a Portuguese message; `friendlyError` shows those and hides everything else.
