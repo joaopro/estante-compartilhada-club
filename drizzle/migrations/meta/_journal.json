@@ -50,6 +50,13 @@
       "when": 1797102326703,
       "tag": "0006_loan_handover_and_reading_goals",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797379483583,
+      "tag": "0007_profile_onboarding_required_phone",
+      "breakpoints": true
     }
   ]
 }

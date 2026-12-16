@@ -803,24 +803,30 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          bio: string
           created_at: string
           display_name: string
           id: string
+          onboarded_at: string | null
           whatsapp: string | null
         }
         ComputedFields: never
         Insert: {
           avatar_url?: string | null
+          bio?: string
           created_at?: string
           display_name?: string
           id: string
+          onboarded_at?: string | null
           whatsapp?: string | null
         }
         Update: {
           avatar_url?: string | null
+          bio?: string
           created_at?: string
           display_name?: string
           id?: string
+          onboarded_at?: string | null
           whatsapp?: string | null
         }
         Relationships: []

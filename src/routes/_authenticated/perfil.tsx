@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Camera, UserRound, LockKeyhole, MailCheck, Phone, Pencil } from "lucide-react";
+import { ArrowLeft, Camera, UserRound, LockKeyhole, MailCheck, Pencil } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
@@ -13,96 +13,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { friendlyError } from "@/lib/errors";
-import { profileQuery } from "@/lib/queries";
+import { PhoneField } from "@/components/phone-field";
+import { ReaderProfile } from "@/components/reader-profile";
+import { Textarea } from "@/components/ui/textarea";
+import { cropSquareImage } from "@/lib/image-crop";
+import { parseStoredPhone, phoneProblem, toE164 } from "@/lib/phone";
+import { profileQuery, readerLibraryQuery } from "@/lib/queries";
 import { pageHead } from "@/lib/seo";
 
 
-const PHONE_COUNTRIES = [
-  { code: "BR", name: "Brasil", dial: "55", flag: "🇧🇷" },
-  { code: "US", name: "Estados Unidos", dial: "1", flag: "🇺🇸" },
-  { code: "CA", name: "Canadá", dial: "1", flag: "🇨🇦" },
-  { code: "PT", name: "Portugal", dial: "351", flag: "🇵🇹" },
-  { code: "GB", name: "Reino Unido", dial: "44", flag: "🇬🇧" },
-  { code: "ES", name: "Espanha", dial: "34", flag: "🇪🇸" },
-  { code: "FR", name: "França", dial: "33", flag: "🇫🇷" },
-  { code: "DE", name: "Alemanha", dial: "49", flag: "🇩🇪" },
-  { code: "IT", name: "Itália", dial: "39", flag: "🇮🇹" },
-  { code: "AR", name: "Argentina", dial: "54", flag: "🇦🇷" },
-  { code: "CL", name: "Chile", dial: "56", flag: "🇨🇱" },
-  { code: "UY", name: "Uruguai", dial: "598", flag: "🇺🇾" },
-  { code: "PY", name: "Paraguai", dial: "595", flag: "🇵🇾" },
-  { code: "MX", name: "México", dial: "52", flag: "🇲🇽" },
-  { code: "JP", name: "Japão", dial: "81", flag: "🇯🇵" },
-] as const;
-
-function parseStoredPhone(value: string | null | undefined) {
-  const digits = (value ?? "").replace(/\D/g, "");
-  const country = [...PHONE_COUNTRIES].sort((a, b) => b.dial.length - a.dial.length)
-    .find((item) => digits.startsWith(item.dial) && digits.length > item.dial.length);
-  if (!country) return { countryCode: "BR", national: digits.startsWith("55") ? digits.slice(2) : digits };
-  return { countryCode: country.code, national: digits.slice(country.dial.length) };
-}
-
-function formatBrazilLocalPhone(value: string) {
-  const digits = value.replace(/\D/g, "").slice(0, 9);
-  if (digits.length <= 4) return digits;
-  return digits.length <= 8
-    ? `${digits.slice(0, 4)}-${digits.slice(4)}`
-    : `${digits.slice(0, 5)}-${digits.slice(5)}`;
-}
-
-function formatNationalPhone(value: string, countryCode: string) {
-  const digits = value.replace(/\D/g, "").slice(0, countryCode === "BR" ? 11 : 15);
-  if (countryCode === "BR") {
-    if (digits.length <= 2) return digits;
-    const area = digits.slice(0, 2);
-    const rest = digits.slice(2);
-    return rest.length <= 8
-      ? `(${area}) ${rest.slice(0, 4)}${rest.length > 4 ? "-" + rest.slice(4) : ""}`
-      : `(${area}) ${rest.slice(0, 5)}${rest.length > 5 ? "-" + rest.slice(5) : ""}`;
-  }
-  if (countryCode === "US" || countryCode === "CA") {
-    return digits.length <= 3 ? digits : digits.length <= 6
-      ? `(${digits.slice(0, 3)}) ${digits.slice(3)}`
-      : `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6, 10)}`;
-  }
-  if (countryCode === "PT") return digits.replace(/^(\d{3})(\d{0,3})(\d{0,3}).*/, (_, a, b, d) => [a, b, d].filter(Boolean).join(" "));
-  return digits.replace(/(\d{3})(?=\d)/g, "$1 ").trim();
-}
-
-async function cropSquareImage(file: File, zoom: number, offsetX: number, offsetY: number) {
-  const objectUrl = URL.createObjectURL(file);
-  try {
-    const image = new Image();
-    image.src = objectUrl;
-    await new Promise<void>((resolve, reject) => {
-      image.onload = () => resolve();
-      image.onerror = () => reject(new Error("Não foi possível abrir esta imagem."));
-    });
-    const size = 640;
-    const scale = Math.max(size / image.naturalWidth, size / image.naturalHeight) * zoom;
-    const width = image.naturalWidth * scale;
-    const height = image.naturalHeight * scale;
-    const x = (size - width) / 2 + (offsetX / 100) * (width - size) / 2;
-    const y = (size - height) / 2 + (offsetY / 100) * (height - size) / 2;
-    const canvas = document.createElement("canvas");
-    canvas.width = size;
-    canvas.height = size;
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("Não foi possível preparar a imagem.");
-    context.drawImage(image, x, y, width, height);
-    const blob = await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Falha ao preparar a imagem.")), "image/jpeg", 0.9)
-    );
-    return new File([blob], "avatar.jpg", { type: "image/jpeg" });
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
-}
-
 export const Route = createFileRoute("/_authenticated/perfil")({
   head: () => pageHead("Perfil — Estante", "O nome que os seus grupos veem na Estante."),
-  loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)),
+  loader: ({ context }) => Promise.all([
+    context.queryClient.ensureQueryData(profileQuery(context.user.id)),
+    context.queryClient.ensureQueryData(readerLibraryQuery(context.user.id)),
+  ]),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: ProfilePage,
@@ -116,10 +41,8 @@ function ProfilePage() {
   const initialPhone = parseStoredPhone(profile?.whatsapp);
   const [phoneCountry, setPhoneCountry] = useState(initialPhone.countryCode);
   const [phoneNational, setPhoneNational] = useState(initialPhone.national);
-  const whatsapp = formatNationalPhone(phoneNational, phoneCountry);
-  const phoneAreaCode = phoneCountry === "BR" ? phoneNational.slice(0, 2) : "";
-  const phoneLocalNumber = phoneCountry === "BR" ? phoneNational.slice(2) : phoneNational;
-  const selectedCountry = PHONE_COUNTRIES.find((country) => country.code === phoneCountry) ?? PHONE_COUNTRIES[0];
+  const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [bio, setBio] = useState(profile?.bio ?? "");
   const [pendingAvatar, setPendingAvatar] = useState<File | null>(null);
   const [avatarEditLoading, setAvatarEditLoading] = useState(false);
   const pendingAvatarUrl = useMemo(() => pendingAvatar ? URL.createObjectURL(pendingAvatar) : null, [pendingAvatar]);
@@ -134,7 +57,7 @@ function ProfilePage() {
   const save = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.from("profiles")
-        .update({ display_name: name.trim(), whatsapp: phoneNational.trim() ? `+${selectedCountry.dial}${phoneNational.replace(/\D/g, "")}` : null }).eq("id", user.id);
+        .update({ display_name: name.trim(), whatsapp: toE164(phoneCountry, phoneNational), bio: bio.trim() }).eq("id", user.id);
       if (error) throw error;
       if (email.trim().toLowerCase() !== (user.email ?? "").toLowerCase()) {
         const { error: emailError } = await supabase.auth.updateUser({ email: email.trim() });
@@ -243,6 +166,9 @@ function ProfilePage() {
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    const problem = phoneProblem(phoneCountry, phoneNational);
+    setPhoneError(problem);
+    if (problem) return;
     save.mutate();
   }
 
@@ -258,7 +184,8 @@ function ProfilePage() {
         <h1 className="mt-2 font-display text-4xl font-medium tracking-tight sm:text-5xl">Meu perfil</h1>
         <p className="mt-2 text-sm text-muted-foreground">Cuide da forma como os outros leitores encontram você.</p>
       </div>
-      <section className="rounded-2xl border border-border/80 bg-card p-6 shadow-[0_14px_34px_-22px_rgba(50,35,20,0.45)] sm:p-8">
+      <ReaderProfile userId={user.id} />
+      <section className="mt-6 rounded-2xl border border-border/80 bg-card p-6 shadow-book sm:p-8">
         <div className="flex flex-col items-center gap-4 border-b border-border/70 pb-7 sm:flex-row sm:items-center">
           <div className="relative">
             <Avatar className="size-24 border-4 border-background shadow-lg ring-1 ring-border">
@@ -276,7 +203,7 @@ function ProfilePage() {
           </div>
           <div className="text-center sm:text-left">
             <h2 className="font-display text-2xl font-semibold">{profile?.display_name || "Leitor da Estante"}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Junto de seus livros, sua presença na comunidade.</p>
+            <p className="mt-1 text-sm text-muted-foreground">{profile?.bio || "Junto de seus livros, sua presença na comunidade."}</p>
             <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
               <Button type="button" size="sm" variant="outline" disabled={uploadAvatar.isPending} onClick={() => document.getElementById("avatar-upload")?.click()}>
                 <Camera className="size-4" /> {uploadAvatar.isPending ? "Enviando…" : "Alterar foto"}
@@ -293,34 +220,11 @@ function ProfilePage() {
             <Label htmlFor="profile-name">Nome que os grupos veem</Label>
             <Input id="profile-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
           </div>
+          <PhoneField id="profile-whatsapp" country={phoneCountry} national={phoneNational} error={phoneError} onChange={(country, national) => { setPhoneCountry(country); setPhoneNational(national); setPhoneError(null); }} />
           <div className="space-y-1.5">
-            <Label htmlFor="profile-whatsapp">WhatsApp</Label>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_auto_76px_minmax(0,1.2fr)]">
-              <div className="min-w-0 space-y-1">
-                <Label htmlFor="profile-phone-country" className="text-xs">País</Label>
-                <select id="profile-phone-country" value={phoneCountry} onChange={(e) => { setPhoneCountry(e.target.value); setPhoneNational(""); }} className="h-10 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring sm:px-3">
-                  {PHONE_COUNTRIES.map((country) => <option key={country.code} value={country.code}>{country.flag} {country.name}</option>)}
-                </select>
-              </div>
-              <div className="min-w-0 space-y-1">
-                <Label className="text-xs">Código</Label>
-                <div className="flex h-10 items-center justify-center rounded-md border border-input bg-muted/50 px-3 text-sm font-semibold text-muted-foreground" aria-label={`Código internacional +${selectedCountry.dial}`}>+{selectedCountry.dial}</div>
-              </div>
-              {phoneCountry === "BR" ? <>
-                <div className="min-w-0 space-y-1">
-                  <Label htmlFor="profile-phone-ddd" className="text-xs">DDD</Label>
-                  <Input id="profile-phone-ddd" className="h-10 w-full" value={phoneAreaCode} onChange={(e) => setPhoneNational((e.target.value.replace(/\D/g, "").slice(0, 2)) + phoneLocalNumber)} placeholder="43" maxLength={2} inputMode="numeric" />
-                </div>
-                <div className="min-w-0 space-y-1">
-                  <Label htmlFor="profile-whatsapp" className="text-xs">Número</Label>
-                  <div className="relative"><Phone className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input id="profile-whatsapp" className="h-10 pl-9" value={formatBrazilLocalPhone(phoneLocalNumber)} onChange={(e) => setPhoneNational(phoneAreaCode + e.target.value.replace(/\D/g, "").slice(0, 9))} placeholder="99999-9999" maxLength={10} inputMode="tel" /></div>
-                </div>
-              </> : <div className="col-span-2 min-w-0 space-y-1 sm:col-span-1">
-                <Label htmlFor="profile-whatsapp" className="text-xs">Número com DDD</Label>
-                <div className="relative"><Phone className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input id="profile-whatsapp" className="h-10 pl-9" value={whatsapp} onChange={(e) => setPhoneNational(e.target.value.replace(/\D/g, ""))} placeholder="Número de telefone" maxLength={24} inputMode="tel" /></div>
-              </div>}
-            </div>
-            <p className="text-xs text-muted-foreground">Selecione o país, confira o código internacional e informe o DDD junto com o número. O formato é ajustado automaticamente.</p>
+            <Label htmlFor="profile-bio">Sobre você como leitor</Label>
+            <Textarea id="profile-bio" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={300} rows={3} placeholder="O que você gosta de ler, o que está procurando…" />
+            <p className="text-xs text-muted-foreground">{bio.length}/300 · aparece para as pessoas dos seus grupos.</p>
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="profile-email">E-mail da conta</Label>

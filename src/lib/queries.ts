@@ -3,6 +3,7 @@ import { notFound } from "@tanstack/react-router";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+import type { ReaderEntry } from "@/lib/reader-profile";
 
 export type Book = Tables<"books">;
 export type Group = Tables<"groups">;
@@ -186,5 +187,20 @@ export const readingGoalQuery = (userId: string, year: number) =>
         .maybeSingle();
       if (error) throw error;
       return data?.target ?? null;
+    },
+  });
+
+/** Everything the reader marked: used by the profile's "reading now", timeline and favourite genres. */
+export const readerLibraryQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["reading", userId, "library"],
+    queryFn: async (): Promise<ReaderEntry[]> => {
+      const { data, error } = await supabase
+        .from("reader_library")
+        .select("id, book_id, title, authors, cover_url, category, status, finished_at")
+        .eq("user_id", userId)
+        .order("updated_at", { ascending: false });
+      if (error) throw error;
+      return data;
     },
   });
