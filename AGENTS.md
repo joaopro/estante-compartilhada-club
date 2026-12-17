@@ -43,3 +43,5 @@ use the editor.
 - Barcode lookup (`src/lib/book-lookup.ts`) runs in the browser against BrasilAPI and Open Library. Why: Google Books' keyless quota is exhausted on shared server addresses.
 - Camera scanning (`@zxing/browser`) is imported dynamically inside an effect. Why: it is browser-only and routes are evaluated during SSR.
 - Storage buckets are private (workspace blocks public buckets); profile/group pictures are saved as long-lived signed URLs. Why: getPublicUrl does not work on private buckets.
+
+- Profile onboarding is gated in the authenticated layout using profiles.onboarded_at; profiles_before_update validates required phone changes and completion. Why: the first-login screen must not be skippable and phone validation cannot rely only on the form.

@@ -65,7 +65,8 @@ function GroupsPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-semibold sm:text-4xl">Grupos</h1>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ember">Bibliotecas que se encontram</p>
+      <h1 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">Meus grupos</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         Quem está no mesmo grupo vê as estantes uns dos outros e pode pedir livros emprestados.
       </p>
@@ -81,7 +82,7 @@ function GroupsPage() {
       )}
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">
-        <form onSubmit={submit(() => join.mutate())} className="rounded-xl border bg-card p-5">
+        <form onSubmit={submit(() => join.mutate())} className="classic-panel p-5">
           <h2 className="text-xl font-semibold">Entrar em um grupo</h2>
           <Label htmlFor="join-code" className="mt-3 block text-sm font-normal text-muted-foreground">
             Código de convite que você recebeu
@@ -102,7 +103,7 @@ function GroupsPage() {
           </div>
         </form>
 
-        <form onSubmit={submit(() => create.mutate())} className="rounded-xl border bg-card p-5">
+        <form onSubmit={submit(() => create.mutate())} className="classic-panel p-5">
           <h2 className="text-xl font-semibold">Criar um grupo</h2>
           <Label htmlFor="group-name" className="mt-3 block text-sm font-normal text-muted-foreground">
             Nome do grupo
@@ -130,13 +131,13 @@ function GroupsPage() {
           amigos.
         </p>
       ) : (
-        <ul className="mt-4 divide-y rounded-xl border bg-card">
+        <ul className="mt-4 grid gap-4 sm:grid-cols-2">
           {groups.map((g) => (
-            <li key={g.id}>
+            <li key={g.id} className="classic-panel overflow-hidden">
               <Link
                 to="/grupos/$groupId"
                 params={{ groupId: g.id }}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 py-4 transition-colors hover:bg-accent"
+                className="grid min-h-32 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t-4 border-gold/50 px-4 py-5 transition-colors hover:bg-accent/50"
               >
                 <span className="flex min-w-0 items-center gap-4">
                   <Avatar className="size-14 shrink-0 rounded-xl border border-border shadow-sm">

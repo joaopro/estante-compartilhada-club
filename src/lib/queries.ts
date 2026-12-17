@@ -20,7 +20,7 @@ export type LoanView = Loan & {
 
 export type ReadingEntry = Pick<Tables<"reader_library">, "id" | "book_id" | "status" | "finished_at">;
 
-export type GroupMember = { userId: string; name: string; avatarUrl: string | null; joinedAt: string; role: string };
+export type GroupMember = { userId: string; name: string; avatarUrl: string | null; joinedAt: string; role: string; bio: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -29,14 +29,14 @@ export function displayName(name: string | null | undefined): string {
   return trimmed ? trimmed : "Alguém do grupo";
 }
 
-type ProfileSummary = { name: string; avatarUrl: string | null; whatsapp: string | null };
+type ProfileSummary = { name: string; avatarUrl: string | null; whatsapp: string | null; bio: string };
 
 async function profilesFor(ids: string[]): Promise<Map<string, ProfileSummary>> {
   const profiles = new Map<string, ProfileSummary>();
   if (ids.length === 0) return profiles;
-  const { data, error } = await supabase.from("profiles").select("id, display_name, avatar_url, whatsapp").in("id", ids);
+  const { data, error } = await supabase.from("profiles").select("id, display_name, avatar_url, whatsapp, bio").in("id", ids);
   if (error) throw error;
-  for (const p of data) profiles.set(p.id, { name: p.display_name, avatarUrl: p.avatar_url, whatsapp: p.whatsapp });
+  for (const p of data) profiles.set(p.id, { name: p.display_name, avatarUrl: p.avatar_url, whatsapp: p.whatsapp, bio: p.bio });
   return profiles;
 }
 
@@ -112,6 +112,7 @@ export const groupQuery = (groupId: string) =>
         avatarUrl: profiles.get(m.user_id)?.avatarUrl ?? null,
         joinedAt: m.joined_at,
         role: m.role,
+        bio: profiles.get(m.user_id)?.bio ?? "",
       }));
 
       let books: Book[] = [];

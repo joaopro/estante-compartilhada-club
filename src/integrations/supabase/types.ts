@@ -1044,6 +1044,16 @@ export type Database = {
         Args: { p_days: number; p_loan_id: string; p_message?: string }
         Returns: string
       }
+      search_library: {
+        Args: { p_term: string }
+        Returns: {
+          group_id: string
+          id: string
+          kind: string
+          subtitle: string
+          title: string
+        }[]
+      }
       set_group_avatar: {
         Args: { p_avatar_url: string; p_group_id: string }
         Returns: undefined

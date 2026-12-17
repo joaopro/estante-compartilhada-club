@@ -4,6 +4,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Copy, Share2, Camera, Crown, ShieldCheck, BookOpen, Users, Info, UserRound, GraduationCap, Plus, FileText, Link2, Download, Trash2, ExternalLink, MessageCircle, ListOrdered, Pencil } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { z } from "zod";
 
 import { BookCover } from "@/components/book-cover";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -40,6 +41,7 @@ async function cropGroupImage(file: File, zoom: number, offsetX: number, offsetY
 }
 
 export const Route = createFileRoute("/_authenticated/grupos/$groupId")({
+  validateSearch: z.object({ tab: z.string().optional(), q: z.string().optional(), view: z.string().optional(), discussion: z.string().optional() }),
   head: () => pageHead("Grupo — Estante", "As estantes de quem participa deste grupo."),
   loader: ({ context, params }) => context.queryClient.ensureQueryData(groupQuery(params.groupId)),
   errorComponent: RouteError,
@@ -50,15 +52,21 @@ export const Route = createFileRoute("/_authenticated/grupos/$groupId")({
 function GroupPage() {
   const { groupId } = Route.useParams();
   const { user } = Route.useRouteContext();
+  const search = Route.useSearch();
+  const routeNavigate = Route.useNavigate();
+  const activeTab = ["biblioteca", "formacao", "discussoes", "listas", "membros", "sobre"].includes(search.tab ?? "") ? search.tab : "biblioteca";
+  const setActiveTab = (tab: string) => void routeNavigate({ to: ".", search: (prev) => ({ ...prev, tab }), replace: true });
+  const bookSearch = search.q ?? "";
+  const setBookSearch = (q: string) => void routeNavigate({ to: ".", search: (prev) => ({ ...prev, q }), replace: true });
   const { data } = useSuspenseQuery(groupQuery(groupId));
   const { data: loans = [] } = useQuery(loansQuery());
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [requesting, setRequesting] = useState<Book | null>(null);
-  const [bookSearch, setBookSearch] = useState("");
+  const [selectedBook, setSelectedBook] = useState<Book | null>(null);
+  const shelfView = search.view !== "catalogo";
   const [availableOnly, setAvailableOnly] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState("all");
-  const [activeTab, setActiveTab] = useState("biblioteca");
   const [materialDialogOpen, setMaterialDialogOpen] = useState(false);
   const [materialTitle, setMaterialTitle] = useState("");
   const [materialDescription, setMaterialDescription] = useState("");
@@ -94,6 +102,14 @@ function GroupPage() {
       return data as { id: string; user_id: string; content: string; created_at: string; parent_id: string | null }[];
     },
   });
+  useEffect(() => {
+    if (!search.discussion) return;
+    let active = true;
+    void supabase.from("group_book_discussions").select("book_id").eq("id", search.discussion).eq("group_id", groupId).maybeSingle().then(({ data }) => {
+      if (active && data) setDiscussionBookId(data.book_id);
+    });
+    return () => { active = false; };
+  }, [search.discussion, groupId]);
   const readingListsQuery = useQuery({
     queryKey: ["group-reading-lists", groupId],
     enabled: activeTab === "listas",
@@ -179,8 +195,8 @@ function GroupPage() {
     loans.filter((l) => l.borrower_id === user.id && l.status === "pending").map((l) => l.book_id),
   );
   const othersBooks = books.filter((b) => b.owner_id !== user.id);
-  const categoriesInGroup = [...new Set(othersBooks.map((book) => book.category).filter((category): category is string => Boolean(category?.trim())))].sort((a, b) => a.localeCompare(b, "pt-BR"));
-  const filteredBooks = othersBooks.filter((book) => {
+  const categoriesInGroup = [...new Set(books.map((book) => book.category).filter((category): category is string => Boolean(category?.trim())))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const filteredBooks = books.filter((book) => {
     const term = bookSearch.trim().toLocaleLowerCase("pt-BR");
     const matchesSearch =
       !term ||
@@ -357,8 +373,8 @@ function GroupPage() {
         <ArrowLeft className="size-4" aria-hidden="true" /> Grupos
       </Link>
 
-      <section className="relative mt-4 overflow-hidden rounded-2xl border border-border/80 bg-card shadow-[0_14px_34px_-24px_rgba(38,30,20,0.55)]">
-        <div className="absolute inset-x-0 top-0 h-16 sm:h-20 bg-gradient-to-r from-primary/15 via-secondary/60 to-amber-700/10" />
+      <section className="classic-panel relative mt-4 overflow-hidden">
+        <div className="absolute inset-x-0 top-0 h-20 bg-linear-to-r from-secondary via-gold/15 to-primary/10" />
         <div className="relative grid grid-cols-1 items-start gap-4 p-5 sm:grid-cols-[112px_minmax(0,1fr)_auto] sm:gap-5 sm:p-7">
           <div className="relative shrink-0 self-start">
             <Avatar className="size-24 rounded-2xl border-4 border-card shadow-md sm:size-28">
@@ -391,36 +407,42 @@ function GroupPage() {
       </section>
 
       <div className="mt-6 border-b border-border">
-        <nav aria-label="Seções do grupo" className="-mb-px flex gap-1 overflow-x-auto pb-px">
+        <nav aria-label="Seções do grupo" className="-mb-px flex gap-1 overflow-x-auto rounded-t-xl bg-card/70 p-1 pb-0">
           {tabs.map((tab) => <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)} aria-current={activeTab === tab.id ? "page" : undefined} className={`shrink-0 border-b-2 px-4 py-3 text-sm font-medium transition-colors ${activeTab === tab.id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:border-border hover:text-foreground"}`}>
-            {tab.label}{tab.id === "membros" ? ` (${members.length})` : ""}
+            <tab.icon className="mr-1.5 inline size-4" aria-hidden="true" />{tab.label}{tab.id === "membros" ? ` (${members.length})` : ""}
           </button>)}
         </nav>
       </div>
 
+      <div key={activeTab} className="section-reveal">
       {activeTab === "biblioteca" && (
         <section className="pt-6">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
             <div><h2 className="text-2xl font-semibold">Biblioteca compartilhada</h2><p className="mt-1 text-sm text-muted-foreground">Descubra, avalie e peça emprestados os livros dos participantes.</p></div>
-            <span className="text-xs text-muted-foreground">{othersBooks.length} livros de outros participantes</span>
+            <div role="group" aria-label="Visualização da biblioteca do grupo" className="inline-flex rounded-full border bg-card p-1"><Button size="sm" variant={shelfView ? "default" : "ghost"} className="rounded-full" aria-pressed={shelfView} onClick={() => void routeNavigate({ to: ".", search: (prev) => ({ ...prev, view: "prateleira" }), replace: true })}>Prateleira</Button><Button size="sm" variant={!shelfView ? "default" : "ghost"} className="rounded-full" aria-pressed={!shelfView} onClick={() => void routeNavigate({ to: ".", search: (prev) => ({ ...prev, view: "catalogo" }), replace: true })}>Catálogo</Button></div>
           </div>
-          {othersBooks.length > 0 && (
+          {books.length > 0 && (
             <div className="mb-5 flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-center">
               <Input value={bookSearch} onChange={(e) => setBookSearch(e.target.value)} placeholder="Buscar por título, autor ou pessoa..." aria-label="Buscar livros do grupo" className="sm:max-w-md" />
               {categoriesInGroup.length > 0 && <select aria-label="Filtrar por categoria" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm"><option value="all">Todas as categorias</option>{categoriesInGroup.map((item) => <option key={item} value={item}>{item}</option>)}</select>}
               <div className="flex items-center gap-2"><Switch id="available-only" checked={availableOnly} onCheckedChange={setAvailableOnly} /><Label htmlFor="available-only" className="text-sm font-normal">Só disponíveis para empréstimo</Label></div>
             </div>
           )}
-          {othersBooks.length === 0 ? <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Ainda não há livros de outras pessoas aqui. Convide os participantes para compartilhar suas estantes.</p> : filteredBooks.length === 0 ? <p className="mt-6 text-sm text-muted-foreground">Nenhum livro corresponde à busca. Tente outro termo ou desative o filtro de disponibilidade.</p> : (
-            <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
+          <p className="mb-3 text-xs text-muted-foreground">{filteredBooks.length} de {books.length} livros · {othersBooks.length} de outros leitores</p>
+          {books.length === 0 ? <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Ainda não há livros de outras pessoas aqui. Convide os participantes para compartilhar suas estantes.</p> : filteredBooks.length === 0 ? <p className="mt-6 text-sm text-muted-foreground">Nenhum livro corresponde à busca. Tente outro termo ou desative o filtro de disponibilidade.</p> : shelfView ? (
+            <ul aria-label="Prateleira coletiva" className="bookshelf">
+              {filteredBooks.map((book) => <li key={book.id}><button type="button" className="bookshelf-book rounded-sm" aria-label={`Abrir ${book.title}, de ${book.owner_id === user.id ? "sua estante" : nameOf(book.owner_id)}`} onClick={() => setSelectedBook(book)}><BookCover title={book.title} coverUrl={book.cover_url} /><span className="absolute inset-x-0 bottom-0 truncate bg-card/95 px-1 py-1 text-[9px] font-semibold text-foreground">{book.is_lent ? "Emprestado" : book.owner_id === user.id ? "Minha estante" : nameOf(book.owner_id)}</span></button></li>)}
+            </ul>
+          ) : (
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-5">
               {filteredBooks.map((book) => (
-                <li key={book.id} className="flex flex-col">
+                <li key={book.id} className="classic-panel flex min-w-0 flex-col p-3">
                   <BookCover title={book.title} coverUrl={book.cover_url} />
                   <h3 className="mt-3 line-clamp-2 font-sans text-sm leading-snug font-semibold">{book.title}</h3>
                   <p className="line-clamp-1 text-xs text-muted-foreground">{book.authors || "Autor não informado"}</p>
                   <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><Avatar className="size-5 border border-border"><AvatarImage src={members.find((m) => m.userId === book.owner_id)?.avatarUrl ?? undefined} alt="" /><AvatarFallback><UserRound className="size-3" /></AvatarFallback></Avatar><span className="truncate">{nameOf(book.owner_id)}</span></div>
-                  <div className="mt-2">{!book.lendable ? <Badge variant="outline">Não empresta</Badge> : book.is_lent ? <Badge className="bg-ember text-ember-foreground">Emprestado</Badge> : pendingBookIds.has(book.id) ? <Badge variant="secondary">Pedido enviado</Badge> : <Button size="sm" className="w-full" onClick={() => setRequesting(book)}>Pedir emprestado</Button>}</div>
-                  <ReviewPanel book={book} groupId={groupId} userId={user.id} />
+                  <div className="mt-2">{book.owner_id === user.id ? <Badge variant="outline">Minha estante</Badge> : !book.lendable ? <Badge variant="outline">Não empresta</Badge> : book.is_lent ? <Badge className="bg-ember text-ember-foreground">Emprestado</Badge> : pendingBookIds.has(book.id) ? <Badge variant="secondary">Pedido enviado</Badge> : <Button size="sm" className="w-full" onClick={() => setRequesting(book)}>Pedir emprestado</Button>}</div>
+                  <Button variant="ghost" size="sm" className="mt-2 w-full whitespace-normal" onClick={() => setSelectedBook(book)}>Ver ficha e resenhas</Button>
                 </li>
               ))}
             </ul>
@@ -476,7 +498,7 @@ function GroupPage() {
           {!books.length ? <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Ainda não há livros disponíveis para discussão neste grupo.</p> : !discussionBookId ? <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Selecione uma obra para ver e participar da conversa.</p> : (
             <div className="space-y-4">
               <div className="max-h-[60vh] space-y-4 overflow-y-auto rounded-xl border bg-card p-3 sm:p-4">
-                {discussionsQuery.isLoading ? <p className="py-6 text-center text-sm text-muted-foreground">Carregando conversa…</p> : discussionsQuery.data?.filter((post) => !post.parent_id).length ? discussionsQuery.data.filter((post) => !post.parent_id).map((post) => <article key={post.id} className="rounded-lg bg-muted/50 p-3"><div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold">{nameOf(post.user_id)}</span><span className="text-[10px] text-muted-foreground">{new Date(post.created_at).toLocaleString("pt-BR")}</span></div><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed">{post.content}</p><div className="mt-3 space-y-2 border-l-2 border-border pl-3">{discussionsQuery.data?.filter((reply) => reply.parent_id === post.id).map((reply) => <div key={reply.id} className="rounded-md bg-background p-2"><div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold">{nameOf(reply.user_id)}</span><span className="text-[10px] text-muted-foreground">{new Date(reply.created_at).toLocaleString("pt-BR")}</span></div><p className="mt-1 whitespace-pre-wrap break-words text-sm">{reply.content}</p></div>)}</div><div className="mt-3"><Button type="button" size="sm" variant="ghost" onClick={() => { setReplyTo(replyTo === post.id ? null : post.id); setReplyText(""); }}>Responder</Button>{replyTo === post.id && <form className="mt-2 space-y-2" onSubmit={(event) => { event.preventDefault(); replyDiscussion.mutate(); }}><Textarea value={replyText} onChange={(event) => setReplyText(event.target.value)} rows={2} maxLength={3000} placeholder="Escreva uma resposta…" required/><div className="flex justify-end"><Button size="sm" type="submit" disabled={replyDiscussion.isPending || !replyText.trim()}>Enviar resposta</Button></div></form>}</div></article>) : <p className="py-8 text-center text-sm text-muted-foreground">Ninguém comentou esta obra ainda. Comece a conversa.</p>}
+                {discussionsQuery.isLoading ? <p className="py-6 text-center text-sm text-muted-foreground">Carregando conversa…</p> : discussionsQuery.data?.filter((post) => !post.parent_id).length ? discussionsQuery.data.filter((post) => !post.parent_id).map((post) => <article key={post.id} className="rounded-xl border border-gold/20 bg-secondary/30 p-4"><div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold">{nameOf(post.user_id)}</span><span className="text-[10px] text-muted-foreground">{new Date(post.created_at).toLocaleString("pt-BR")}</span></div><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed">{post.content}</p><div className="mt-3 space-y-2 border-l-2 border-border pl-3">{discussionsQuery.data?.filter((reply) => reply.parent_id === post.id).map((reply) => <div key={reply.id} className="rounded-md bg-background p-2"><div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold">{nameOf(reply.user_id)}</span><span className="text-[10px] text-muted-foreground">{new Date(reply.created_at).toLocaleString("pt-BR")}</span></div><p className="mt-1 whitespace-pre-wrap break-words text-sm">{reply.content}</p></div>)}</div><div className="mt-3"><Button type="button" size="sm" variant="ghost" onClick={() => { setReplyTo(replyTo === post.id ? null : post.id); setReplyText(""); }}>Responder</Button>{replyTo === post.id && <form className="mt-2 space-y-2" onSubmit={(event) => { event.preventDefault(); replyDiscussion.mutate(); }}><Textarea value={replyText} onChange={(event) => setReplyText(event.target.value)} rows={2} maxLength={3000} placeholder="Escreva uma resposta…" required/><div className="flex justify-end"><Button size="sm" type="submit" disabled={replyDiscussion.isPending || !replyText.trim()}>Enviar resposta</Button></div></form>}</div></article>) : <p className="py-8 text-center text-sm text-muted-foreground">Ninguém comentou esta obra ainda. Comece a conversa.</p>}
               </div>
               <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); postDiscussion.mutate(); }}><Textarea value={discussionText} onChange={(e) => setDiscussionText(e.target.value)} rows={3} maxLength={3000} placeholder="Compartilhe uma observação, pergunta ou interpretação sobre o livro…" required /><div className="flex justify-end"><Button type="submit" disabled={postDiscussion.isPending || !discussionText.trim()}>Publicar comentário</Button></div></form>
             </div>
@@ -489,7 +511,7 @@ function GroupPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="font-display text-2xl font-semibold">Listas de leitura compartilhadas</h2><p className="mt-1 text-sm text-muted-foreground">Percursos e sequências de livros recomendados para o grupo.</p></div>
             {canManage && <Dialog open={listDialogOpen} onOpenChange={setListDialogOpen}><Button onClick={() => setListDialogOpen(true)}><Plus className="mr-2 size-4" /> Criar lista</Button><DialogContent className="max-h-[90dvh] w-[calc(100vw-1rem)] overflow-y-auto sm:max-w-xl"><DialogHeader><DialogTitle>Nova lista de leitura</DialogTitle><DialogDescription>Organize os livros na ordem sugerida. Um título por linha.</DialogDescription></DialogHeader><form className="space-y-3" onSubmit={(e) => { e.preventDefault(); createReadingList.mutate(); }}><div className="space-y-1"><Label>Nome da lista</Label><Input value={listTitle} onChange={(e) => setListTitle(e.target.value)} maxLength={180} placeholder="Ex.: Introdução à filosofia" required /></div><div className="space-y-1"><Label>Apresentação (opcional)</Label><Textarea value={listDescription} onChange={(e) => setListDescription(e.target.value)} rows={2} maxLength={800} /></div><div className="space-y-1"><Label>Livros do catálogo do grupo (selecione na ordem desejada)</Label><select multiple value={listBookIds} onChange={(event) => { const selected = Array.from(event.target.selectedOptions, (option) => option.value); setListBookIds((current) => [...current.filter((id) => selected.includes(id)), ...selected.filter((id) => !current.includes(id))]); }} className="min-h-40 w-full rounded-md border bg-background p-2 text-sm">{books.map((book) => <option key={book.id} value={book.id}>{book.title} — {book.authors || "Autor não informado"}</option>)}</select><p className="text-xs text-muted-foreground">Use Ctrl (Windows) ou Command (Mac) para selecionar mais de um livro. A lista respeita a ordem em que os itens foram selecionados.</p></div><DialogFooter><Button type="button" variant="outline" onClick={() => setListDialogOpen(false)}>Cancelar</Button><Button type="submit" disabled={createReadingList.isPending}>Publicar lista</Button></DialogFooter></form></DialogContent></Dialog>}
           </div>
-          {readingListsQuery.isLoading ? <p className="rounded-xl border p-8 text-center text-sm text-muted-foreground">Carregando listas…</p> : readingListsQuery.data?.length ? <div className="grid gap-3 lg:grid-cols-2">{readingListsQuery.data.map((list) => <article key={list.id} className="min-w-0 rounded-xl border bg-card p-4"><div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="break-words font-semibold">{list.title}</h3>{list.description && <p className="mt-1 text-sm text-muted-foreground">{list.description}</p>}</div>{canManage && <Button size="icon" variant="ghost" className="size-8 shrink-0 text-destructive" aria-label="Excluir lista" onClick={() => deleteReadingList.mutate(list.id)}><Trash2 className="size-4" /></Button>}</div><ol className="mt-3 space-y-3 border-l pl-4">{[...(list.items ?? [])].sort((a,b)=>a.sort_order-b.sort_order).map((item, index) => { const progress = item.progress?.find((entry) => entry.user_id === user.id)?.status ?? "not_started"; return <li key={item.id} className="break-words pl-1 text-sm"><div className="flex flex-wrap items-center justify-between gap-2"><span><span className="mr-2 text-xs font-semibold text-primary">{index + 1}.</span>{item.title_snapshot}</span><select aria-label={"Seu progresso em " + item.title_snapshot} value={progress} onChange={(event) => updateReadingProgress.mutate({itemId:item.id,status:event.target.value})} className="h-8 rounded-md border bg-background px-2 text-xs"><option value="not_started">Não iniciado</option><option value="reading">Lendo</option><option value="completed">Concluído</option></select></div>{item.book_id && <p className="ml-6 mt-1 text-[10px] text-muted-foreground">Vinculado ao catálogo do grupo</p>}</li>; })}</ol><p className="mt-3 text-[11px] text-muted-foreground">Criada em {new Date(list.created_at).toLocaleDateString("pt-BR")}</p></article>)}</div> : <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{canManage ? "Crie a primeira sequência de leitura para o grupo." : "Ainda não há listas de leitura publicadas."}</p>}
+          {readingListsQuery.isLoading ? <p className="rounded-xl border p-8 text-center text-sm text-muted-foreground">Carregando listas…</p> : readingListsQuery.data?.length ? <div className="grid gap-3 lg:grid-cols-2">{readingListsQuery.data.map((list) => <article key={list.id} className="classic-panel min-w-0 p-4"><div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="break-words font-semibold">{list.title}</h3>{list.description && <p className="mt-1 text-sm text-muted-foreground">{list.description}</p>}</div>{canManage && <Button size="icon" variant="ghost" className="size-8 shrink-0 text-destructive" aria-label="Excluir lista" onClick={() => deleteReadingList.mutate(list.id)}><Trash2 className="size-4" /></Button>}</div><ol className="mt-3 space-y-3 border-l pl-4">{[...(list.items ?? [])].sort((a,b)=>a.sort_order-b.sort_order).map((item, index) => { const progress = item.progress?.find((entry) => entry.user_id === user.id)?.status ?? "not_started"; return <li key={item.id} className="break-words pl-1 text-sm"><div className="flex flex-wrap items-center justify-between gap-2"><span><span className="mr-2 text-xs font-semibold text-primary">{index + 1}.</span>{item.title_snapshot}</span><select aria-label={"Seu progresso em " + item.title_snapshot} value={progress} onChange={(event) => updateReadingProgress.mutate({itemId:item.id,status:event.target.value})} className="h-8 rounded-md border bg-background px-2 text-xs"><option value="not_started">Não iniciado</option><option value="reading">Lendo</option><option value="completed">Concluído</option></select></div><div className="ml-6 mt-2 flex flex-wrap gap-1"><Badge variant="secondary">{item.progress.filter((p) => p.status === "reading").length} lendo</Badge><Badge variant="outline">{item.progress.filter((p) => p.status === "completed").length} concluíram</Badge></div></li>; })}</ol><p className="mt-3 text-[11px] text-muted-foreground">Criada em {new Date(list.created_at).toLocaleDateString("pt-BR")}</p></article>)}</div> : <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{canManage ? "Crie a primeira sequência de leitura para o grupo." : "Ainda não há listas de leitura publicadas."}</p>}
         </section>
       )}
 
@@ -503,7 +525,7 @@ function GroupPage() {
               return (
                 <li key={member.userId} className="flex flex-wrap items-center gap-3 p-4">
                   <Avatar className="size-11 border border-border"><AvatarImage src={member.avatarUrl ?? undefined} alt={member.name} /><AvatarFallback className="bg-secondary text-secondary-foreground"><UserRound className="size-5" /></AvatarFallback></Avatar>
-                  <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{member.name}{member.userId === user.id ? " (você)" : ""}</p><p className="text-xs text-muted-foreground">Desde {new Date(member.joinedAt).toLocaleDateString("pt-BR")}</p></div>
+                  <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{member.name}{member.userId === user.id ? " (você)" : ""}</p>{member.bio && <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{member.bio}</p>}<p className="mt-1 text-[10px] text-muted-foreground">Desde {new Date(member.joinedAt).toLocaleDateString("pt-BR")}</p></div>
                   <Badge variant={creator ? "default" : "secondary"} className="gap-1">{creator ? <Crown className="size-3" /> : moderator ? <ShieldCheck className="size-3" /> : null}{creator ? "Criador" : moderator ? "Moderador" : "Membro"}</Badge>
                   {isCreator && !creator && <div className="flex items-center gap-1">{moderator ? <Button size="sm" variant="outline" onClick={() => void changeRole(member.userId, "member")}>Retirar moderação</Button> : <Button size="sm" variant="outline" onClick={() => void changeRole(member.userId, "moderator")}>Promover</Button>}</div>}
                   {canManage && !creator && member.userId !== user.id && !moderator && <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => void removeMember(member.userId)}>Remover</Button>}
@@ -542,6 +564,16 @@ function GroupPage() {
         </section>
       )}
 
+      </div>
+      {selectedBook && <Dialog open onOpenChange={(open) => { if (!open) setSelectedBook(null); }}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader><DialogTitle className="pr-6 font-display text-2xl">{selectedBook.title}</DialogTitle><DialogDescription>{selectedBook.authors || "Autor não informado"}</DialogDescription></DialogHeader>
+          <div className="grid grid-cols-[5rem_minmax(0,1fr)] gap-4"><BookCover title={selectedBook.title} coverUrl={selectedBook.cover_url} /><div className="min-w-0 space-y-2"><p className="text-sm">Na estante de <strong>{selectedBook.owner_id === user.id ? "você" : nameOf(selectedBook.owner_id)}</strong></p>{selectedBook.category && <Badge variant="secondary">{selectedBook.category}</Badge>}<p className="text-xs text-muted-foreground">{selectedBook.publisher} {selectedBook.published_year}</p><Badge variant="outline">{selectedBook.is_lent ? "Emprestado" : selectedBook.lendable ? "Disponível" : "Uso pessoal"}</Badge></div></div>
+          {selectedBook.owner_id !== user.id && selectedBook.lendable && !selectedBook.is_lent && !pendingBookIds.has(selectedBook.id) && <Button onClick={() => { setRequesting(selectedBook); setSelectedBook(null); }}>Pedir emprestado</Button>}
+          {pendingBookIds.has(selectedBook.id) && <Badge variant="secondary">Pedido enviado</Badge>}
+          <ReviewPanel book={selectedBook} groupId={groupId} userId={user.id} />
+        </DialogContent>
+      </Dialog>}
       <Dialog open={Boolean(pendingGroupAvatar)} onOpenChange={(open) => { if (!open) setPendingGroupAvatar(null); }}>
         <DialogContent className="max-w-md">
           <DialogHeader><DialogTitle className="font-display text-2xl">Ajustar foto do grupo</DialogTitle><DialogDescription>Arraste a imagem para centralizar e use o controle para aproximar, como no ajuste da foto de perfil.</DialogDescription></DialogHeader>

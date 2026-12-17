@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { LayoutGrid, LibraryBig, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 
 import { AddBookDialog } from "@/components/add-book-dialog";
@@ -29,7 +29,7 @@ const SORTS = [
 const READING_FILTERS = [...READING_OPTIONS, { value: "not_started", label: "Sem marcação" }];
 
 export const Route = createFileRoute("/_authenticated/estante")({
-  validateSearch: z.object({ view: z.string().optional() }),
+  validateSearch: z.object({ view: z.string().optional(), book: z.string().optional() }),
   head: () => pageHead("Minha estante — Estante", "Todos os livros que você tem, catalogados."),
   loader: ({ context }) =>
     Promise.all([
@@ -56,7 +56,11 @@ function ShelfPage() {
   const [availability, setAvailability] = useState("all");
   const [readingFilter, setReadingFilter] = useState("all");
   const [sort, setSort] = useState("recent");
-  const [sheet, setSheet] = useState<{ id: string; open: boolean } | null>(null);
+  const [sheet, setSheet] = useState<{ id: string; open: boolean } | null>(search.book ? { id: search.book, open: true } : null);
+
+  useEffect(() => {
+    if (search.book) setSheet({ id: search.book, open: true });
+  }, [search.book]);
 
   const readingByBook = useMemo(() => new Map(entries.map((entry) => [entry.book_id, entry.status])), [entries]);
   const categories = useMemo(
@@ -192,7 +196,10 @@ function ShelfPage() {
         book={sheet ? books.find((book) => book.id === sheet.id) : undefined}
         open={Boolean(sheet?.open)}
         userId={user.id}
-        onOpenChange={(open) => setSheet((current) => (current ? { ...current, open } : current))}
+        onOpenChange={(open) => {
+          setSheet((current) => (current ? { ...current, open } : current));
+          if (!open && search.book) void navigate({ to: ".", search: (prev) => ({ ...prev, book: undefined }), replace: true });
+        }}
       />
     </div>
   );

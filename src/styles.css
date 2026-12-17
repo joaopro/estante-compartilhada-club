@@ -838,3 +838,19 @@ body { background-attachment: scroll; }
     padding-inline: 1rem;
   }
 }
+
+/* Livraria clássica: a mesma encadernação nas boas-vindas, grupos e perfil. */
+.classic-panel {
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: var(--card);
+  box-shadow: 0 8px 28px -20px color-mix(in oklab, var(--wood) 45%, transparent);
+}
+.section-reveal { animation: section-reveal 220ms cubic-bezier(.22,1,.36,1) both; }
+@keyframes section-reveal {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) { .section-reveal { animation: none; } }
+
+.bookshelf-book.hero-book { display: flex; }

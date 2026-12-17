@@ -1,8 +1,9 @@
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { BookOpen, ClipboardList, LogOut, UserRound, Users, ShieldCheck, BarChart3, Settings } from "lucide-react";
 
+import { GlobalSearch } from "@/components/global-search";
 import { Logo } from "@/components/logo";
 import { NotificationBell } from "@/components/notification-bell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -18,6 +19,11 @@ export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ location }) => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/auth", search: { returnTo: `${location.pathname}${location.searchStr}` } });
+    const { data: profile, error } = await supabase.from("profiles").select("onboarded_at, whatsapp").eq("id", data.user.id).maybeSingle();
+    if (error) throw error;
+    const completed = Boolean(profile?.onboarded_at && profile.whatsapp);
+    if (!completed && location.pathname !== "/boas-vindas") throw redirect({ to: "/boas-vindas", replace: true });
+    if (completed && location.pathname === "/boas-vindas") throw redirect({ to: "/estante", replace: true });
     return { user: { id: data.user.id, email: data.user.email ?? "" } };
   },
   component: AppShell,
@@ -32,6 +38,7 @@ const NAV = [
 
 function AppShell() {
   const { user } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { data: profile } = useQuery(profileQuery(user.id));
@@ -61,6 +68,8 @@ function AppShell() {
   }
 
 
+  if (pathname === "/boas-vindas") return <Outlet />;
+
   return (
     <div className="min-h-[100dvh] bg-background pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
       <header className="app-header sticky top-0 z-30 bg-card pt-[env(safe-area-inset-top)] shadow-sm">
@@ -85,6 +94,7 @@ function AppShell() {
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-1">
+            <GlobalSearch userId={user.id} />
             <NotificationBell userId={user.id} />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

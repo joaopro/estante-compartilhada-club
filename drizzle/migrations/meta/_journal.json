@@ -57,6 +57,13 @@
       "when": 1797379483583,
       "tag": "0007_profile_onboarding_required_phone",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797467225308,
+      "tag": "0008_global_reader_search",
+      "breakpoints": true
     }
   ]
 }

@@ -3,6 +3,7 @@ import { Camera, HelpCircle, Plus, Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { BatchBookScanner } from "@/components/batch-book-scanner";
 import { BarcodeScanner } from "@/components/barcode-scanner";
 import { BookCover } from "@/components/book-cover";
 import { Button } from "@/components/ui/button";
@@ -49,6 +50,7 @@ const EMPTY: BookDraft = {
 export function AddBookDialog({ userId }: { userId: string }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [batch, setBatch] = useState(false);
   const [code, setCode] = useState("");
   const [scanning, setScanning] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -60,6 +62,7 @@ export function AddBookDialog({ userId }: { userId: string }) {
   const [searchingCover, setSearchingCover] = useState(false);
 
   function reset() {
+    setBatch(false);
     setCode("");
     setScanning(false);
     setSearching(false);
@@ -166,8 +169,9 @@ export function AddBookDialog({ userId }: { userId: string }) {
           </DialogDescription>
         </DialogHeader>
 
-        {!draft ? (
+        {batch ? <BatchBookScanner userId={userId} onBack={reset} /> : !draft ? (
           <div className="space-y-3 sm:space-y-4">
+            <Button type="button" variant="outline" className="w-full rounded-xl border-gold/50" onClick={() => setBatch(true)}><Camera className="size-4" /> Adicionar vários livros em sequência</Button>
             {scanning && <BarcodeScanner onDetected={(isbn) => void search(isbn)} />}
             <Button
               type="button"

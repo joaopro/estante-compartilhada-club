@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowDown, BookOpen, ClipboardList, Feather, Users } from "lucide-react";
 
-import { AuthForm } from "@/components/auth-form";
+import { HeroLibrary } from "@/components/hero-library";
 import { LandingDemo } from "@/components/landing-demo";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,7 @@ const PILLARS = [
   {
     icon: ClipboardList,
     title: "Empréstimos com memória",
-    text: "Registre pedidos, prazos e devoluções. O combinado fica claro para quem empresta e para quem recebe.",
+    text: "Combine a entrega pelo WhatsApp, confirme o recebimento e acompanhe o prazo de devolução. O combinado fica claro para os dois.",
   },
 ];
 
@@ -65,8 +65,8 @@ function Index() {
               <span className="h-px w-12 bg-current/55" />
             </div>
             <p className="max-w-xl text-lg leading-8 text-muted-foreground sm:text-xl">
-              Sua biblioteca particular, compartilhada com as pessoas certas. Catalogue o que
-              possui, descubra o que seus grupos guardam e empreste com cuidado.
+              Uma livraria só sua, com espaço para compartilhar. Organize os seus livros,
+              acompanhe suas leituras e descubra histórias nas estantes de quem você confia.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Button asChild size="lg" className="h-12 rounded-full px-7 shadow-lg shadow-primary/15">
@@ -79,48 +79,14 @@ function Index() {
                 Conhecer a Estante <ArrowDown className="size-4" />
               </a>
             </div>
-            <p className="mt-10 max-w-md border-l-2 border-ember/50 pl-4 font-display text-base italic leading-6 text-muted-foreground">
+            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-muted-foreground"><span>✦ Prateleira pessoal</span><span>✦ Meta de leitura</span><span>✦ Empréstimos com cuidado</span></div>
+            <p className="mt-8 max-w-md border-l-2 border-ember/50 pl-4 font-display text-base italic leading-6 text-muted-foreground">
               Uma boa leitura não termina na última página; às vezes, começa quando passa a
               outras mãos.
             </p>
           </div>
 
-          <div className="relative">
-            <div className="absolute -inset-5 rounded-[2rem] border border-ember/15" />
-            <div className="relative rounded-[1.5rem] border border-primary-foreground/10 bg-primary p-5 text-primary-foreground shadow-2xl shadow-primary/20 sm:p-7">
-              <div className="flex items-center justify-between border-b border-primary-foreground/15 pb-5">
-                <div>
-                  <p className="text-[10px] font-semibold tracking-[0.24em] text-primary-foreground/65 uppercase">
-                    Um lugar para cada história
-                  </p>
-                  <h2 className="mt-1 font-display text-2xl">A sua estante</h2>
-                </div>
-                <BookOpen className="size-7 text-amber-200/90" />
-              </div>
-              <div className="mt-6 grid grid-cols-3 gap-3" aria-hidden="true">
-                {["spine-1", "spine-2", "spine-3", "spine-4", "spine-5", "spine-1"].map((tone, i) => (
-                  <div
-                    key={i}
-                    className={`flex aspect-[3/4.2] items-end rounded-t-md rounded-b-sm border border-white/10 p-2 shadow-lg ${tone === "spine-1" ? "bg-[#315747]" : tone === "spine-2" ? "bg-[#9a563b]" : tone === "spine-3" ? "bg-[#454b65]" : tone === "spine-4" ? "bg-[#b79a5e]" : "bg-[#673e3d]"}`}
-                  >
-                    <span className="h-1 w-full rounded-full bg-white/35" />
-                  </div>
-                ))}
-              </div>
-              <div className="mt-6 rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-xs text-primary-foreground/65">Sua próxima descoberta</p>
-                    <p className="mt-1 font-display text-lg">Pode estar na estante de alguém.</p>
-                  </div>
-                  <Users className="size-6 shrink-0 text-amber-200" />
-                </div>
-              </div>
-              <p className="mt-5 text-center text-[9px] font-semibold tracking-[0.25em] text-primary-foreground/50 uppercase">
-                Ler · partilhar · devolver
-              </p>
-            </div>
-          </div>
+          <div className="relative"><div className="pointer-events-none absolute -inset-3 rounded-[2rem] border border-gold/30 sm:-inset-5" /><HeroLibrary /></div>
         </section>
 
         <section className="border-y border-border/80 bg-card/75">
