@@ -48,7 +48,7 @@ export function NotificationBell({ userId }: { userId: string }) {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="relative rounded-full" aria-label={`Notificações, ${unread.length} não lidas`}>
           <Bell className="size-4" />
-          {unread.length > 0 && <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-ember text-[9px] font-bold text-white">{unread.length > 9 ? "9+" : unread.length}</span>}
+          {unread.length > 0 && <span className="notification-dot absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-ember text-[9px] font-bold text-ember-foreground">{unread.length > 9 ? "9+" : unread.length}</span>}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[min(22rem,calc(100vw-2rem))]">

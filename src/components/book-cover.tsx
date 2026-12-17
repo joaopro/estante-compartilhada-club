@@ -35,7 +35,7 @@ export function BookCover({
   return (
     <div
       className={cn(
-        "relative aspect-[2/3] w-full overflow-hidden rounded-sm bg-muted shadow-book",
+        "book-cover relative aspect-[2/3] w-full overflow-hidden rounded-sm bg-muted shadow-book",
         !showImage && spineFor(title),
         className,
       )}

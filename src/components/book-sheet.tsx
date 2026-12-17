@@ -59,8 +59,8 @@ export function BookSheet({
         side={isMobile ? "bottom" : "right"}
         className={
           isMobile
-            ? "max-h-[90dvh] overflow-y-auto rounded-t-2xl px-4 pb-[max(env(safe-area-inset-bottom),1.5rem)]"
-            : "w-full overflow-y-auto sm:max-w-md"
+            ? "book-detail-sheet max-h-[90dvh] overflow-y-auto rounded-t-2xl px-4 pb-[max(env(safe-area-inset-bottom),1.5rem)]"
+            : "book-detail-sheet w-full overflow-y-auto sm:max-w-md"
         }
       >
         {book && <BookSheetBody key={book.id} book={book} userId={userId} onClose={() => onOpenChange(false)} />}

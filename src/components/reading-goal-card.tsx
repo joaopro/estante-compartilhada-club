@@ -55,7 +55,7 @@ export function ReadingGoalCard({ userId, year }: { userId: string; year: number
 
   if (target === null) {
     return (
-      <section aria-label="Meta de leitura" className="rounded-xl border border-dashed border-gold bg-card p-4">
+      <section aria-label="Meta de leitura" className="classic-panel reading-goal-panel border-dashed border-gold p-5">
         <h2 className="flex items-center gap-2 font-sans text-sm font-semibold"><BookMarked className="size-4 text-primary" aria-hidden="true" /> Meta de leitura de {year}</h2>
         <p className="mt-1 text-sm text-muted-foreground">Escolha quantos livros quer ler este ano e acompanhe o progresso aqui.</p>
         {form}
@@ -65,7 +65,7 @@ export function ReadingGoalCard({ userId, year }: { userId: string; year: number
 
   const progress = goalProgress(target, done);
   return (
-    <section aria-label="Meta de leitura" className="rounded-xl border bg-card p-4">
+    <section aria-label="Meta de leitura" className="classic-panel reading-goal-panel p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 font-sans text-sm font-semibold"><BookMarked className="size-4 text-primary" aria-hidden="true" /> Meta de leitura de {year}</h2>

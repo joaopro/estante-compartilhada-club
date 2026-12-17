@@ -47,8 +47,11 @@ function LoansPage() {
   const waiting = received.filter((l) => l.status === "pending").length;
   return (
     <div>
-      <h1 className="text-3xl font-semibold sm:text-4xl">Empréstimos</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Acompanhe os livros, as entregas, os prazos e os pedidos de prorrogação.</p>
+      <div className="editorial-heading">
+        <p className="section-eyebrow">Histórias que circulam</p>
+        <h1 className="text-3xl font-semibold sm:text-4xl">Empréstimos</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Acompanhe os livros, as entregas, os prazos e os pedidos de prorrogação.</p>
+      </div>
       <Reminders loans={loans} userId={user.id} />
       <Tabs defaultValue="received" className="mt-6">
         <TabsList>
@@ -104,7 +107,7 @@ function Reminders({ loans, userId }: { loans: LoanView[]; userId: string }) {
   const reminders = useMemo(() => buildReminders(loans, userId, todayISO()), [loans, userId]);
   if (reminders.length === 0) return null;
   return (
-    <section aria-label="Lembretes" className="mt-5 rounded-xl border border-gold/60 bg-card p-4">
+    <section aria-label="Lembretes" className="classic-panel reminder-panel mt-5 border-gold/60 p-5">
       <h2 className="flex items-center gap-2 font-sans text-sm font-semibold"><BellRing className="size-4 text-rubric" aria-hidden="true" /> Lembretes</h2>
       <ul className="mt-2 divide-y divide-border/70">
         {reminders.map((reminder) => (
@@ -263,14 +266,14 @@ function LoanCard({ loan, role }: { loan: LoanView; role: LoanRole }) {
     : `Olá! Sobre o empréstimo de “${title}” pela Estante Compartilhada:`;
 
   return (
-    <li className="grid grid-cols-[4rem_minmax(0,1fr)] gap-4 rounded-xl border bg-card p-4">
+    <li className="classic-panel loan-card grid grid-cols-[3.5rem_minmax(0,1fr)] gap-3 p-4 sm:grid-cols-[5rem_minmax(0,1fr)] sm:gap-5 sm:p-6" data-overdue={overdue}>
       <BookCover title={title} coverUrl={loan.book?.cover_url ?? null} />
       <div className="min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <h2 className="min-w-0 font-sans text-base font-semibold leading-snug">{title}</h2>
           <Badge
             variant={overdue ? "destructive" : stage === "awaiting_delivery" ? "secondary" : active ? "default" : "outline"}
-            className={!overdue && stage === "lent" ? "bg-ember text-ember-foreground" : undefined}
+            className={`loan-seal ${!overdue && stage === "lent" ? "bg-ember text-ember-foreground" : ""}`}
           >
             {overdue ? "Em atraso" : stageLabel(loan)}
           </Badge>
@@ -292,7 +295,7 @@ function LoanCard({ loan, role }: { loan: LoanView; role: LoanRole }) {
           </div>
         )}
 
-        <dl className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_minmax(0,1fr)]">
+        <dl className="loan-details mt-4 grid gap-x-6 gap-y-1.5 rounded-xl bg-secondary/40 p-3 text-sm sm:grid-cols-[auto_minmax(0,1fr)]">
           <dt className="text-muted-foreground">Prazo</dt>
           <dd className={overdue ? "font-semibold text-destructive" : ""}>
             {plural(loan.days, "dia", "dias")}

@@ -65,11 +65,13 @@ function GroupsPage() {
 
   return (
     <div>
-      <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ember">Bibliotecas que se encontram</p>
-      <h1 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">Meus grupos</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Quem está no mesmo grupo vê as estantes uns dos outros e pode pedir livros emprestados.
-      </p>
+      <div className="editorial-heading">
+        <p className="section-eyebrow">Bibliotecas que se encontram</p>
+        <h1 className="font-display text-3xl font-semibold sm:text-4xl">Meus grupos</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Quem está no mesmo grupo vê as estantes uns dos outros e pode pedir livros emprestados.
+        </p>
+      </div>
 
       {convite && (
         <section className="mt-6 rounded-xl border border-primary/30 bg-primary/5 p-4">

@@ -86,8 +86,9 @@ function ShelfPage() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+      <div className="editorial-heading flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <p className="section-eyebrow">Sua biblioteca, suas histórias</p>
           <h1 className="text-3xl font-semibold sm:text-4xl">Minha estante</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {books.length === 0
@@ -101,7 +102,7 @@ function ShelfPage() {
       <div className="mt-5"><ReadingGoalCard userId={user.id} year={year} /></div>
 
       {books.length === 0 ? (
-        <div className="mt-6 rounded-xl border border-dashed bg-card p-10 text-center">
+        <div className="classic-panel mt-6 border-dashed p-10 text-center">
           <h2 className="text-xl font-semibold">Comece pelo livro mais perto de você</h2>
           <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
             Toque em “Adicionar livro” e leia o código de barras da contracapa. O resto a Estante
@@ -110,8 +111,8 @@ function ShelfPage() {
         </div>
       ) : (
         <>
-          <div className="mt-5 grid gap-3 rounded-xl border bg-card p-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))]">
-            <div className="relative sm:col-span-2 lg:col-span-1">
+          <div className="library-toolbar mt-6 grid grid-cols-2 gap-3 rounded-xl border bg-card p-4 lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))]">
+            <div className="relative col-span-2 lg:col-span-1">
               <Search className="absolute left-3 top-3 size-4 text-muted-foreground" />
               <Input value={term} onChange={(event) => setTerm(event.target.value)} placeholder="Buscar por título, autor ou ISBN…" className="h-10 pl-9" aria-label="Buscar livros na estante" />
             </div>
@@ -170,7 +171,7 @@ function ShelfPage() {
               {filteredBooks.map((book) => {
                 const reading = READING_OPTIONS.find((option) => option.value === readingByBook.get(book.id));
                 return (
-                  <li key={book.id} className="min-w-0">
+                  <li key={book.id} className="classic-panel catalog-card min-w-0 p-3 sm:p-4">
                     <button type="button" aria-label={`Abrir a ficha de ${book.title}`} onClick={() => openBook(book)} className="group block w-full rounded-md text-left">
                       <div className="relative transition-transform duration-200 group-hover:-translate-y-1">
                         <BookCover title={book.title} coverUrl={book.cover_url} />
