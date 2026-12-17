@@ -89,7 +89,7 @@ function ShelfPage() {
       <div className="editorial-heading flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <p className="section-eyebrow">Sua biblioteca, suas histórias</p>
-          <h1 className="text-3xl font-semibold sm:text-4xl">Minha estante</h1>
+          <h1 className="text-3xl font-semibold sm:text-4xl">Minha <em className="font-medium text-primary">estante</em></h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {books.length === 0
               ? "Nenhum livro ainda."
@@ -111,20 +111,23 @@ function ShelfPage() {
         </div>
       ) : (
         <>
-          <div className="library-toolbar mt-6 grid grid-cols-2 gap-3 rounded-xl border bg-card p-4 lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))]">
-            <div className="relative col-span-2 lg:col-span-1">
+          <div className="library-toolbar mt-6 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+            <div className="relative">
               <Search className="absolute left-3 top-3 size-4 text-muted-foreground" />
               <Input value={term} onChange={(event) => setTerm(event.target.value)} placeholder="Buscar por título, autor ou ISBN…" className="h-10 pl-9" aria-label="Buscar livros na estante" />
             </div>
-            <select aria-label="Filtrar por categoria" value={category} onChange={(event) => setCategory(event.target.value)} className={selectClass}>
-              <option value="all">Todas as categorias</option>
-              {categories.map((item) => <option key={item} value={item}>{item}</option>)}
-            </select>
             <select aria-label="Filtrar por disponibilidade" value={availability} onChange={(event) => setAvailability(event.target.value)} className={selectClass}>
               <option value="all">Qualquer disponibilidade</option>
               <option value="lendable">Posso emprestar</option>
               <option value="not_lendable">Não empresto</option>
               <option value="lent">Já emprestados</option>
+            </select>
+            <details className="filter-disclosure sm:col-span-2">
+              <summary>Mais filtros e ordenação</summary>
+              <div className="grid grid-cols-1 gap-3 py-2 sm:grid-cols-3">
+            <select aria-label="Filtrar por categoria" value={category} onChange={(event) => setCategory(event.target.value)} className={selectClass}>
+              <option value="all">Todas as categorias</option>
+              {categories.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
             <select aria-label="Filtrar por leitura" value={readingFilter} onChange={(event) => setReadingFilter(event.target.value)} className={selectClass}>
               <option value="all">Qualquer leitura</option>
@@ -133,6 +136,8 @@ function ShelfPage() {
             <select aria-label="Ordenar livros" value={sort} onChange={(event) => setSort(event.target.value)} className={selectClass}>
               {SORTS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
             </select>
+              </div>
+            </details>
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -183,7 +188,7 @@ function ShelfPage() {
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {!book.is_lent && <Badge variant="outline">{book.lendable ? "Disponível" : "Uso pessoal"}</Badge>}
                       {reading && <Badge variant="secondary">{reading.label}</Badge>}
-                      {book.category && <Badge variant="secondary">{book.category}</Badge>}
+
                     </div>
                   </li>
                 );

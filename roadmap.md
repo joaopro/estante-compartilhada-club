@@ -14,3 +14,10 @@ Repaginada verificada: indicador medido quadro a quadro no computador e celular;
 - [x] Página inicial com prateleira interativa no estilo Livraria Clássica
 
 Verificação: boas-vindas, telefone, gravação em lote (ISBN digitado e catálogo simulado), busca, perfil, grupos e página inicial verificados no navegador. Som, vibração e leitura com câmera real não verificados: dependem do aparelho e da permissão da câmera.
+
+## Renovação Meraia + Verdacert
+- [x] Simplificar superfícies, navegação e leitura dos cartões
+- [x] Refinar todos os diálogos e gavetas com limites seguros
+- [x] Reduzir efeitos pesados e conferir desktop, celular e testes
+
+Conferência: adicionar livro (320–1280 px e altura reduzida), ficha pessoal, busca global, avaliação, detalhes de empréstimos e navegação deslizante. Nenhum registro real alterado. 28 testes passaram. Teclado virtual físico não conferido.

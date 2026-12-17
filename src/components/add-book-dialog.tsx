@@ -160,7 +160,7 @@ export function AddBookDialog({ userId }: { userId: string }) {
           <Plus /> Adicionar livro
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[calc(100dvh-1.25rem)] w-[calc(100%-1.25rem)] max-w-lg overflow-y-auto rounded-2xl p-4 sm:max-h-[90vh] sm:w-full sm:rounded-lg sm:p-6">
+      <DialogContent className="max-w-lg p-4 sm:p-6">
         <TooltipProvider>
         <DialogHeader className="pr-7 text-left">
           <DialogTitle className="font-display text-xl sm:text-2xl">Adicionar livro</DialogTitle>
@@ -220,7 +220,7 @@ export function AddBookDialog({ userId }: { userId: string }) {
               </p>
             )}
             <div className="grid grid-cols-[4.25rem_minmax(0,1fr)] gap-3 sm:grid-cols-[5rem_minmax(0,1fr)] sm:gap-4">
-              <div className="space-y-2"><BookCover title={draft.title || "Sem título"} coverUrl={draft.cover_url} /><Button type="button" size="sm" variant="outline" className="h-auto min-h-9 w-full whitespace-normal px-1.5 py-2 text-center text-[11px] leading-tight [&_svg]:shrink-0" onClick={() => void searchCover()} disabled={searchingCover}><Search className="size-3" /><span className="min-w-0 whitespace-normal break-words">{searchingCover ? "Procurando…" : draft.cover_url ? "Buscar outra capa" : "Buscar capa na internet"}</span></Button></div>
+              <div className="space-y-2"><BookCover title={draft.title || "Sem título"} coverUrl={draft.cover_url} /><Button type="button" size="sm" variant="outline" className="h-auto min-h-9 w-full flex-col whitespace-normal px-1 py-2 text-center text-[11px] leading-tight [&_svg]:shrink-0" onClick={() => void searchCover()} disabled={searchingCover}><Search className="size-3" /><span className="min-w-0 whitespace-normal break-words">{searchingCover ? "Procurando…" : draft.cover_url ? "Buscar outra capa" : "Buscar capa na internet"}</span></Button></div>
               <div className="space-y-3">
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-1.5"><Label htmlFor="book-title">Título</Label><HelpHint>O título aparece na capa ou na folha de rosto, nas primeiras páginas.</HelpHint></div>
@@ -312,7 +312,7 @@ export function AddBookDialog({ userId }: { userId: string }) {
               </Label>
               <Switch id="book-lendable" checked={lendable} onCheckedChange={setLendable} />
             </div>
-            <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+            <div className="modal-actions flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button type="button" variant="ghost" className="w-full sm:w-auto" onClick={reset}>
                 Voltar
               </Button>

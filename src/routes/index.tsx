@@ -69,7 +69,7 @@ function Index() {
               acompanhe suas leituras e descubra histórias nas estantes de quem você confia.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Button asChild size="lg" className="h-12 rounded-full px-7 shadow-lg shadow-primary/15">
+              <Button asChild size="lg" className="h-12 rounded-full px-7 shadow-xs">
                 <Link to="/auth">Criar minha estante</Link>
               </Button>
               <a
@@ -86,14 +86,14 @@ function Index() {
             </p>
           </div>
 
-          <div className="relative"><div className="pointer-events-none absolute -inset-3 rounded-[2rem] border border-gold/30 sm:-inset-5" /><HeroLibrary /></div>
+          <div className="relative"><HeroLibrary /></div>
         </section>
 
         <section className="border-y border-border/80 bg-card/75">
           <div className="mx-auto grid max-w-7xl gap-9 px-4 py-12 sm:px-6 md:grid-cols-3 lg:px-8 lg:py-16">
             {PILLARS.map((p, index) => (
               <article key={p.title} className="relative">
-                <div className="flex size-11 items-center justify-center rounded-full border border-ember/25 bg-background text-ember">
+                <div className="flex size-11 items-center justify-center rounded-xl border border-ember/25 bg-background text-ember">
                   <p.icon className="size-5" aria-hidden="true" />
                 </div>
                 <p className="mt-5 text-[10px] font-semibold tracking-[0.2em] text-ember uppercase">

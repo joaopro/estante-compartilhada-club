@@ -50,7 +50,7 @@ function LoansPage() {
       <div className="editorial-heading">
         <p className="section-eyebrow">Histórias que circulam</p>
         <h1 className="text-3xl font-semibold sm:text-4xl">Empréstimos</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Acompanhe os livros, as entregas, os prazos e os pedidos de prorrogação.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Seus livros, em boas mãos.</p>
       </div>
       <Reminders loans={loans} userId={user.id} />
       <Tabs defaultValue="received" className="mt-6">
@@ -288,8 +288,8 @@ function LoanCard({ loan, role }: { loan: LoanView; role: LoanRole }) {
               <Handshake className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
               <span>
                 {role === "owner"
-                  ? `Combine a entrega com ${loan.borrowerName}. O prazo só começa a contar quando ${loan.borrowerName} confirmar que recebeu o livro.`
-                  : `${loan.ownerName} aprovou seu pedido. Combine a entrega e toque em “Recebi o livro” quando estiver com ele em mãos: é aí que o prazo começa a contar.`}
+                  ? `Combine a entrega com ${loan.borrowerName}. O prazo começa no recebimento.`
+                  : `Combine a entrega com ${loan.ownerName}. Confirme quando estiver com o livro em mãos.`}
               </span>
             </p>
           </div>
@@ -305,10 +305,15 @@ function LoanCard({ loan, role }: { loan: LoanView; role: LoanRole }) {
             {due?.kind === "today" && " (hoje)"}
             {loan.returned_at && ` · devolvido em ${formatDate(loan.returned_at)}`}
           </dd>
+        </dl>
+        <details className="filter-disclosure mt-2">
+          <summary>Detalhes do combinado</summary>
+          <dl className="loan-details grid gap-x-6 gap-y-1.5 py-2 text-sm sm:grid-cols-[auto_minmax(0,1fr)]">
           {loan.received_at && (<><dt className="text-muted-foreground">Recebido em</dt><dd>{formatDate(loan.received_at)}</dd></>)}
           <dt className="text-muted-foreground">Para quê</dt><dd className="break-words">{loan.purpose}</dd>
           <dt className="text-muted-foreground">Combinado</dt><dd>Concordou em cuidar e repor se perder ou danificar</dd>
-        </dl>
+          </dl>
+        </details>
 
         {latest && (
           <div className="mt-3 rounded-lg border bg-muted/30 p-3 text-sm">

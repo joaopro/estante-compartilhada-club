@@ -114,7 +114,7 @@ export function LoanRequestDialog({
               {problem}
             </p>
           )}
-          <div className="flex justify-end gap-2">
+          <div className="modal-actions flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={onClose}>
               Cancelar
             </Button>

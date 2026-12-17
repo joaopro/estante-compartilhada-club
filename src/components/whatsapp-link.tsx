@@ -41,7 +41,7 @@ export function WhatsAppLink({
       rel="noopener noreferrer"
       aria-label={`Conversar com ${name} pelo WhatsApp`}
       className={cn(
-        "inline-flex h-9 items-center gap-2 rounded-md bg-whatsapp px-3 text-sm font-semibold text-whatsapp-foreground shadow-xs hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card px-3 text-sm font-semibold text-whatsapp hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         className,
       )}
     >

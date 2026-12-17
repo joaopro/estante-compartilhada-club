@@ -49,7 +49,7 @@ export function ReadingGoalCard({ userId, year }: { userId: string; year: number
         <Input id="reading-goal-target" type="number" inputMode="numeric" min={1} max={MAX_READING_GOAL} value={value} onChange={(e) => setValue(e.target.value)} className="h-10 w-28" required />
       </div>
       <Button type="submit" disabled={save.isPending}>Salvar meta</Button>
-      {target !== null && <Button type="button" variant="ghost" onClick={() => setEditing(false)}>Cancelar</Button>}
+      <Button type="button" variant="ghost" onClick={() => setEditing(false)}>Cancelar</Button>
     </form>
   );
 
@@ -57,8 +57,7 @@ export function ReadingGoalCard({ userId, year }: { userId: string; year: number
     return (
       <section aria-label="Meta de leitura" className="classic-panel reading-goal-panel border-dashed border-gold p-5">
         <h2 className="flex items-center gap-2 font-sans text-sm font-semibold"><BookMarked className="size-4 text-primary" aria-hidden="true" /> Meta de leitura de {year}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Escolha quantos livros quer ler este ano e acompanhe o progresso aqui.</p>
-        {form}
+        {editing ? form : <Button variant="link" className="mt-1 h-auto px-0" onClick={() => setEditing(true)}>Definir minha meta</Button>}
       </section>
     );
   }
