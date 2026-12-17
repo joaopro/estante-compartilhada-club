@@ -49,7 +49,7 @@ function LoansPage() {
     <div>
       <div className="editorial-heading">
         <p className="section-eyebrow">Histórias que circulam</p>
-        <h1 className="text-3xl font-semibold sm:text-4xl">Empréstimos</h1>
+        <h1 className="text-3xl font-semibold sm:text-4xl">Histórias em <em className="font-medium text-primary">movimento.</em></h1>
         <p className="mt-1 text-sm text-muted-foreground">Seus livros, em boas mãos.</p>
       </div>
       <Reminders loans={loans} userId={user.id} />

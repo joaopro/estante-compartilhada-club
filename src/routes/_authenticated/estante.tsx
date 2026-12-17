@@ -9,7 +9,6 @@ import { BookCover } from "@/components/book-cover";
 import { BookSheet, READING_OPTIONS } from "@/components/book-sheet";
 import { ReadingGoalCard } from "@/components/reading-goal-card";
 import { RouteError, RouteNotFound } from "@/components/route-states";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { myBooksQuery, readingEntriesQuery, readingGoalQuery, type Book } from "@/lib/queries";
 import { pageHead } from "@/lib/seo";
@@ -85,11 +84,12 @@ function ShelfPage() {
   const openBook = (book: Book) => setSheet({ id: book.id, open: true });
 
   return (
-    <div>
-      <div className="editorial-heading flex flex-wrap items-end justify-between gap-4">
+    <div className="shelf-page">
+      <div className="shelf-introduction">
+      <div className="editorial-heading shelf-heading">
         <div className="min-w-0">
-          <p className="section-eyebrow">Sua biblioteca, suas histórias</p>
-          <h1 className="text-3xl font-semibold sm:text-4xl">Minha <em className="font-medium text-primary">estante</em></h1>
+          <p className="section-eyebrow">01 / Sua biblioteca pessoal</p>
+          <h1 className="text-3xl font-semibold sm:text-4xl">Histórias que ficam.<br /><em className="font-medium text-primary">Livros que circulam.</em></h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {books.length === 0
               ? "Nenhum livro ainda."
@@ -99,7 +99,14 @@ function ShelfPage() {
         <AddBookDialog userId={user.id} />
       </div>
 
-      <div className="mt-5"><ReadingGoalCard userId={user.id} year={year} /></div>
+      <div className="shelf-goal"><ReadingGoalCard userId={user.id} year={year} /></div>
+      </div>
+      <div className="library-summary" aria-label="Resumo da estante">
+        <div><strong>{books.length}</strong><span>Livros na estante</span></div>
+        <div><strong>{lendableCount}</strong><span>Para compartilhar</span></div>
+        <div><strong>{books.filter((book) => book.is_lent).length}</strong><span>Em outras mãos</span></div>
+      </div>
+      <div className="collection-heading"><p className="section-eyebrow">Seu acervo</p><h2>Cada livro, <em>uma história.</em></h2></div>
 
       {books.length === 0 ? (
         <div className="classic-panel mt-6 border-dashed p-10 text-center">
@@ -114,14 +121,13 @@ function ShelfPage() {
           <div className="library-toolbar mt-6 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
             <div className="relative">
               <Search className="absolute left-3 top-3 size-4 text-muted-foreground" />
-              <Input value={term} onChange={(event) => setTerm(event.target.value)} placeholder="Buscar por título, autor ou ISBN…" className="h-10 pl-9" aria-label="Buscar livros na estante" />
+              <Input value={term} onChange={(event) => setTerm(event.target.value)} placeholder="Buscar por título, autor ou ISBN…" className="collection-search h-10 pl-9" aria-label="Buscar livros na estante" />
             </div>
-            <select aria-label="Filtrar por disponibilidade" value={availability} onChange={(event) => setAvailability(event.target.value)} className={selectClass}>
-              <option value="all">Qualquer disponibilidade</option>
-              <option value="lendable">Posso emprestar</option>
-              <option value="not_lendable">Não empresto</option>
-              <option value="lent">Já emprestados</option>
-            </select>
+            <div className="collection-pills" role="group" aria-label="Filtrar por disponibilidade">
+              {[{value:"all",label:"Todos"},{value:"lendable",label:"Posso emprestar"},{value:"not_lendable",label:"Uso pessoal"},{value:"lent",label:"Emprestados"}].map((item) => (
+                <button key={item.value} type="button" aria-pressed={availability === item.value} onClick={() => setAvailability(item.value)}>{item.label}</button>
+              ))}
+            </div>
             <details className="filter-disclosure sm:col-span-2">
               <summary>Mais filtros e ordenação</summary>
               <div className="grid grid-cols-1 gap-3 py-2 sm:grid-cols-3">
@@ -172,22 +178,22 @@ function ShelfPage() {
               ))}
             </ul>
           ) : (
-            <ul aria-label="Livros no catálogo" className="mt-5 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-5">
+            <ul aria-label="Livros no catálogo" className="editorial-catalog">
               {filteredBooks.map((book) => {
                 const reading = READING_OPTIONS.find((option) => option.value === readingByBook.get(book.id));
                 return (
-                  <li key={book.id} className="classic-panel catalog-card min-w-0 p-3 sm:p-4">
+                  <li key={book.id} className="catalog-card min-w-0">
                     <button type="button" aria-label={`Abrir a ficha de ${book.title}`} onClick={() => openBook(book)} className="group block w-full rounded-md text-left">
-                      <div className="relative transition-transform duration-200 group-hover:-translate-y-1">
+                      <div className="catalog-artwork">
                         <BookCover title={book.title} coverUrl={book.cover_url} />
-                        {book.is_lent && <Badge className="absolute top-2 left-2 bg-ember text-ember-foreground">Emprestado</Badge>}
+                        <span aria-hidden="true" className="catalog-open">↗</span>
                       </div>
-                      <h2 className="mt-3 line-clamp-2 font-sans text-sm leading-snug font-semibold">{book.title}</h2>
+                      <h2 className="catalog-title mt-3 line-clamp-2">{book.title}</h2>
                       <p className="line-clamp-1 text-xs text-muted-foreground">{book.authors || "Autor não informado"}</p>
                     </button>
-                    <div className="mt-1.5 flex flex-wrap gap-1">
-                      {!book.is_lent && <Badge variant="outline">{book.lendable ? "Disponível" : "Uso pessoal"}</Badge>}
-                      {reading && <Badge variant="secondary">{reading.label}</Badge>}
+                    <div className="catalog-status">
+                      <span className="status-dot-label" data-state={book.is_lent ? "lent" : book.lendable ? "available" : "personal"}>{book.is_lent ? "Emprestado" : book.lendable ? "Disponível" : "Uso pessoal"}</span>
+                      {reading && <span className="reading-caption">{reading.label}</span>}
 
                     </div>
                   </li>
