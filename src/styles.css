@@ -692,23 +692,23 @@ body { background-attachment: scroll; }
 
 /* Reference-led composition: quiet product clarity and a generous editorial canvas. */
 :root {
-  --primary: oklch(0.34 0.065 160);
-  --primary-foreground: oklch(0.99 0.009 85);
-  --ring: oklch(0.42 0.07 160);
+  --primary: oklch(0.43 0.145 24);
+  --primary-foreground: oklch(0.985 0.012 80);
+  --ring: oklch(0.52 0.14 28);
   --background: oklch(0.969 0.012 85);
-  --foreground: oklch(0.25 0.018 160);
+  --foreground: oklch(0.245 0.025 25);
   --card: oklch(0.992 0.006 85);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --secondary: oklch(0.93 0.016 145);
+  --secondary: oklch(0.925 0.028 72);
   --secondary-foreground: var(--primary);
   --border: oklch(0.88 0.017 80);
   --input: var(--border);
-  --accent: oklch(0.94 0.015 145);
+  --accent: oklch(0.91 0.045 72);
   --accent-foreground: var(--foreground);
 }
-.dark { --primary: oklch(0.79 0.07 155); --primary-foreground: oklch(0.2 0.025 155); --ring: var(--primary); --foreground: oklch(0.94 0.014 80); --background: oklch(0.2 0.016 155); --card: oklch(0.24 0.018 155); --secondary: oklch(0.3 0.025 155); --accent: var(--secondary); --border: oklch(0.38 0.02 155); --input: var(--border); }
+.dark { --primary: oklch(0.72 0.105 35); --primary-foreground: oklch(0.20 0.025 28); --ring: var(--primary); --foreground: oklch(0.94 0.014 80); --background: oklch(0.19 0.018 28); --card: oklch(0.235 0.022 28); --secondary: oklch(0.30 0.025 30); --accent: var(--secondary); --border: oklch(0.38 0.02 28); --input: var(--border); }
 .library-shell { background: none; }
 .app-header.floating-header { max-width: 72rem; border-color: var(--border); border-radius: 999px; box-shadow: 0 6px 24px -18px color-mix(in oklab,var(--foreground) 25%,transparent); }
 .app-header::after { display: none; }
