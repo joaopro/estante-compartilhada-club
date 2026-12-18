@@ -3,6 +3,7 @@ import { notFound } from "@tanstack/react-router";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+import { publicShelfSchema } from "@/lib/public-shelf";
 import type { ReaderEntry } from "@/lib/reader-profile";
 
 export type Book = Tables<"books">;
@@ -205,3 +206,25 @@ export const readerLibraryQuery = (userId: string) =>
       return data;
     },
   });
+
+export const publicShelfQuery = (userId: string, page: number) => queryOptions({
+  queryKey: ["public-shelf", userId, page],
+  staleTime: 0,
+  queryFn: async () => {
+    if (!UUID.test(userId)) throw notFound();
+    const { data, error } = await supabase.rpc("public_shelf", { p_user_id: userId, p_page: page });
+    if (error) throw error;
+    if (!data) throw notFound();
+    return publicShelfSchema.parse(data);
+  },
+});
+
+export const groupActivityQuery = (groupId: string, page: number) => queryOptions({
+  queryKey: ["group-activity", groupId, page],
+  staleTime: 0,
+  queryFn: async () => {
+    const { data, error } = await supabase.rpc("group_activity", { p_group_id: groupId, p_page: page });
+    if (error) throw error;
+    return data;
+  },
+});

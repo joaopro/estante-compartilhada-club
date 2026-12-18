@@ -64,6 +64,13 @@
       "when": 1797467225308,
       "tag": "0008_global_reader_search",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797629867002,
+      "tag": "0009_public_shelves_and_group_activity",
+      "breakpoints": true
     }
   ]
 }

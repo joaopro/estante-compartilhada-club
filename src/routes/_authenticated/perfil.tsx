@@ -1,3 +1,4 @@
+import { CatalogTools } from "@/components/catalog-tools";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Camera, UserRound, LockKeyhole, MailCheck, Pencil } from "lucide-react";
@@ -184,6 +185,7 @@ function ProfilePage() {
         <h1 className="mt-2 font-display text-4xl font-medium tracking-tight sm:text-5xl">Meu perfil</h1>
         <p className="mt-2 text-sm text-muted-foreground">Cuide da forma como os outros leitores encontram você.</p>
       </div>
+      <CatalogTools userId={user.id} />
       <ReaderProfile userId={user.id} />
       <section className="mt-6 rounded-2xl border border-border/80 bg-card p-6 shadow-book sm:p-8">
         <div className="flex flex-col items-center gap-4 border-b border-border/70 pb-7 sm:flex-row sm:items-center">

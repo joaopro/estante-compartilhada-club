@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { GroupActivity } from "@/components/group-activity";
 import { BookCover } from "@/components/book-cover";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LoanRequestDialog } from "@/components/loan-request-dialog";
@@ -20,7 +21,7 @@ import { Slider } from "@/components/ui/slider";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { friendlyError } from "@/lib/errors";
-import { groupQuery, loansQuery, type Book } from "@/lib/queries";
+import { groupQuery, loansQuery, groupActivityQuery, type Book } from "@/lib/queries";
 import { pageHead } from "@/lib/seo";
 
 async function cropGroupImage(file: File, zoom: number, offsetX: number, offsetY: number) {
@@ -41,9 +42,13 @@ async function cropGroupImage(file: File, zoom: number, offsetX: number, offsetY
 }
 
 export const Route = createFileRoute("/_authenticated/grupos/$groupId")({
-  validateSearch: z.object({ tab: z.string().optional(), q: z.string().optional(), view: z.string().optional(), discussion: z.string().optional() }),
+  validateSearch: z.object({ tab: z.string().optional(), q: z.string().optional(), view: z.string().optional(), discussion: z.string().optional(), activityPage: z.number().optional().catch(0) }),
   head: () => pageHead("Grupo — Estante", "As estantes de quem participa deste grupo."),
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(groupQuery(params.groupId)),
+  loaderDeps: ({ search }) => ({ tab: search.tab, page: Math.min(10000, Math.max(0, Math.floor(search.activityPage ?? 0))) }),
+  loader: async ({ context, params, deps }) => {
+    await context.queryClient.ensureQueryData(groupQuery(params.groupId));
+    if (deps.tab === "atividades") await context.queryClient.ensureQueryData(groupActivityQuery(params.groupId, deps.page));
+  },
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: GroupPage,
@@ -54,7 +59,7 @@ function GroupPage() {
   const { user } = Route.useRouteContext();
   const search = Route.useSearch();
   const routeNavigate = Route.useNavigate();
-  const activeTab = ["biblioteca", "formacao", "discussoes", "listas", "membros", "sobre"].includes(search.tab ?? "") ? search.tab : "biblioteca";
+  const activeTab = ["biblioteca", "atividades", "formacao", "discussoes", "listas", "membros", "sobre"].includes(search.tab ?? "") ? search.tab : "biblioteca";
   const setActiveTab = (tab: string) => void routeNavigate({ to: ".", search: (prev) => ({ ...prev, tab }), replace: true });
   const bookSearch = search.q ?? "";
   const setBookSearch = (q: string) => void routeNavigate({ to: ".", search: (prev) => ({ ...prev, q }), replace: true });
@@ -360,6 +365,7 @@ function GroupPage() {
 
   const tabs = [
     { id: "biblioteca", label: "Biblioteca", icon: BookOpen },
+    { id: "atividades", label: "Atividades", icon: BookOpen },
     { id: "formacao", label: "Formação", icon: GraduationCap },
     { id: "discussoes", label: "Discussões", icon: MessageCircle },
     { id: "listas", label: "Listas de leitura", icon: ListOrdered },
@@ -415,6 +421,7 @@ function GroupPage() {
       </div>
 
       <div key={activeTab} className="section-reveal">
+      {activeTab === "atividades" && <GroupActivity groupId={groupId} page={Math.min(10000, Math.max(0, Math.floor(search.activityPage ?? 0)))} onPage={(activityPage) => void routeNavigate({ to: ".", search: (prev) => ({ ...prev, activityPage }) })} />
       {activeTab === "biblioteca" && (
         <section className="pt-6">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-2">

@@ -831,6 +831,30 @@ export type Database = {
         }
         Relationships: []
       }
+      public_shelves: {
+        Row: {
+          enabled: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          enabled?: boolean
+          user_id: string
+        }
+        Update: {
+          enabled?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "public_shelves_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reader_library: {
         Row: {
           authors: string
@@ -995,6 +1019,16 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      group_activity: {
+        Args: { p_group_id: string; p_page?: number }
+        Returns: {
+          actor_name: string
+          id: string
+          kind: string
+          occurred_at: string
+          title: string
+        }[]
+      }
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       join_group: { Args: { p_code: string }; Returns: string }
       platform_admin_action: {
@@ -1034,6 +1068,10 @@ export type Database = {
           p_user_id: string
           p_whatsapp: string
         }
+        Returns: Json
+      }
+      public_shelf: {
+        Args: { p_page?: number; p_user_id: string }
         Returns: Json
       }
       remove_group_member: {

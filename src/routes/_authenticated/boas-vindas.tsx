@@ -17,9 +17,11 @@ import { friendlyError } from "@/lib/errors";
 import { cropSquareImage, saveAvatar } from "@/lib/image-crop";
 import { parseStoredPhone, phoneProblem, toE164 } from "@/lib/phone";
 import { profileQuery } from "@/lib/queries";
+import { shelfReturnPath } from "@/lib/public-shelf";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/boas-vindas")({
+  validateSearch: (search: Record<string, unknown>): { returnTo?: string } => { const path = shelfReturnPath(search["returnTo"]); return path ? { returnTo: path } : {}; },
   head: () => pageHead("Boas-vindas — Estante", "Personalize o seu perfil de leitor antes de começar."),
   loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)),
   errorComponent: RouteError,
@@ -29,6 +31,7 @@ export const Route = createFileRoute("/_authenticated/boas-vindas")({
 
 function WelcomePage() {
   const { user } = Route.useRouteContext();
+  const { returnTo } = Route.useSearch();
   const { data: profile } = useSuspenseQuery(profileQuery(user.id));
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -53,7 +56,8 @@ function WelcomePage() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
       toast.success("Seu perfil está pronto. Bem-vindo à Estante!");
-      await navigate({ to: "/estante", replace: true });
+      if (returnTo) window.location.replace(returnTo);
+      else await navigate({ to: "/estante", replace: true });
     },
     onError: (e) => toast.error(friendlyError(e)),
   });
@@ -92,7 +96,7 @@ function WelcomePage() {
             </div>
             <div className="space-y-1.5"><Label htmlFor="welcome-name">Como podemos chamar você? <span className="text-rubric">*</span></Label><Input id="welcome-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required autoComplete="name" placeholder="Seu nome" /></div>
             <PhoneField id="welcome-phone" country={country} national={national} error={error} onChange={(c, n) => { setCountry(c); setNational(n); setError(null); }} />
-            <p className="rounded-lg border border-border/70 bg-secondary/30 p-3 text-xs leading-relaxed text-muted-foreground">Seu telefone fica visível aos leitores dos seus grupos, para combinar empréstimos. Não aparece na página pública.</p>
+            <p className="rounded-lg border border-border/70 bg-secondary/30 p-3 text-xs leading-relaxed text-muted-foreground">Seu telefone fica visível aos leitores dos seus grupos e às pessoas com quem você combina empréstimos. Não aparece na página pública.</p>
             <div className="space-y-1.5"><Label htmlFor="welcome-bio">Sobre você como leitor <span className="font-normal text-muted-foreground">(opcional)</span></Label><Textarea id="welcome-bio" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={300} rows={3} placeholder="Gosto de clássicos, poesia e de descobrir novos autores…" /><p className="text-right text-xs text-muted-foreground">{bio.length}/300</p></div>
             <Button className="w-full rounded-full" type="submit" disabled={save.isPending || !name.trim()}><Check className="size-4" /> {save.isPending ? "Preparando seu perfil…" : "Começar minha estante"}</Button>
           </form>

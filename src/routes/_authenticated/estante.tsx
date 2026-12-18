@@ -1,3 +1,4 @@
+import { CatalogTools } from "@/components/catalog-tools";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { LayoutGrid, LibraryBig, Search } from "lucide-react";
@@ -101,6 +102,7 @@ function ShelfPage() {
 
       <div className="shelf-goal"><ReadingGoalCard userId={user.id} year={year} /></div>
       </div>
+      <CatalogTools userId={user.id} />
       <div className="library-summary" aria-label="Resumo da estante">
         <div><strong>{books.length}</strong><span>Livros na estante</span></div>
         <div><strong>{lendableCount}</strong><span>Para compartilhar</span></div>

@@ -25,7 +25,7 @@ export function LoanRequestDialog({
   userId,
   onClose,
 }: {
-  book: Book;
+  book: Pick<Book, "id" | "title">;
   ownerName: string;
   userId: string;
   onClose: () => void;

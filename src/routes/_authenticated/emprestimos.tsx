@@ -26,6 +26,7 @@ import {
   type LoanRole,
 } from "@/lib/loan-rules";
 import { loansQuery, type LoanView } from "@/lib/queries";
+import { returnReminder, friendlyReturnMessage } from "@/lib/whatsapp";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/emprestimos")({
@@ -91,11 +92,11 @@ function buildReminders(loans: LoanView[], userId: string, today: string): Remin
           : due.kind === "today" ? `Hoje é o dia de devolver “${title}” a ${loan.ownerName}.`
           : `${due.days === 1 ? "Falta 1 dia" : `Faltam ${due.days} dias`} para devolver “${title}” a ${loan.ownerName}.`;
         reminders.push({ loan, role, urgent: due.kind !== "soon", text, whatsappMessage: null });
-      } else if (role === "owner" && due.kind === "overdue") {
+      } else if (role === "owner" && returnReminder(loan, today)) {
         reminders.push({
-          loan, role, urgent: true,
-          text: `“${title}” está com ${loan.borrowerName} e a devolução atrasou ${plural(due.days, "dia", "dias")}.`,
-          whatsappMessage: `Olá! Passando para lembrar da devolução de “${title}”, que venceu em ${formatDate(loan.due_date)}. Quando podemos combinar?`,
+          loan, role, urgent: due.kind === "overdue",
+          text: `Combine com ${loan.borrowerName} a devolução de “${title}” (${formatDate(loan.due_date)}).`,
+          whatsappMessage: friendlyReturnMessage(loan.borrowerName, title, formatDate(loan.due_date)),
         });
       }
     }
@@ -214,6 +215,8 @@ function LoanCard({ loan, role }: { loan: LoanView; role: LoanRole }) {
       queryClient.invalidateQueries({ queryKey: ["books"] }),
       queryClient.invalidateQueries({ queryKey: ["group"] }),
       queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+      queryClient.invalidateQueries({ queryKey: ["group-activity"] }),
+      queryClient.invalidateQueries({ queryKey: ["public-shelf"] }),
     ]);
   }
 
@@ -365,7 +368,7 @@ function LoanCard({ loan, role }: { loan: LoanView; role: LoanRole }) {
                 {action.label}
               </Button>
             ))}
-            {loan.status === "approved" && <WhatsAppLink phone={other.phone} name={other.name} message={whatsappMessage} />}
+            {loan.status === "approved" && <WhatsAppLink phone={other.phone} name={other.name} message={role === "owner" && returnReminder(loan, todayISO()) ? friendlyReturnMessage(other.name, title, formatDate(loan.due_date!)) : whatsappMessage} {...(role === "owner" && returnReminder(loan, todayISO()) ? { label: "Lembrar devolução" } : {})} />}
           </div>
         )}
 
