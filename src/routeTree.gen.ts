@@ -19,6 +19,7 @@ import { Route as AuthenticatedEmprestimosRouteImport } from './routes/_authenti
 import { Route as AuthenticatedEstanteRouteImport } from './routes/_authenticated/estante'
 import { Route as AuthenticatedEstatisticasRouteImport } from './routes/_authenticated/estatisticas'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
+import { Route as LeitorProfileIdRouteImport } from './routes/leitor.$profileId'
 import { Route as AuthenticatedGruposIndexRouteImport } from './routes/_authenticated/grupos.index'
 import { Route as AuthenticatedGruposGroupIdRouteImport } from './routes/_authenticated/grupos.$groupId'
 
@@ -73,6 +74,11 @@ const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const LeitorProfileIdRoute = LeitorProfileIdRouteImport.update({
+  id: '/leitor/$profileId',
+  path: '/leitor/$profileId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedGruposIndexRoute =
   AuthenticatedGruposIndexRouteImport.update({
     id: '/grupos/',
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/estante': typeof AuthenticatedEstanteRoute
   '/estatisticas': typeof AuthenticatedEstatisticasRoute
   '/perfil': typeof AuthenticatedPerfilRoute
+  '/leitor/$profileId': typeof LeitorProfileIdRoute
   '/grupos/$groupId': typeof AuthenticatedGruposGroupIdRoute
   '/grupos/': typeof AuthenticatedGruposIndexRoute
 }
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/estante': typeof AuthenticatedEstanteRoute
   '/estatisticas': typeof AuthenticatedEstatisticasRoute
   '/perfil': typeof AuthenticatedPerfilRoute
+  '/leitor/$profileId': typeof LeitorProfileIdRoute
   '/grupos/$groupId': typeof AuthenticatedGruposGroupIdRoute
   '/grupos': typeof AuthenticatedGruposIndexRoute
 }
@@ -124,6 +132,7 @@ export interface FileRoutesById {
   '/_authenticated/estante': typeof AuthenticatedEstanteRoute
   '/_authenticated/estatisticas': typeof AuthenticatedEstatisticasRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
+  '/leitor/$profileId': typeof LeitorProfileIdRoute
   '/_authenticated/grupos/$groupId': typeof AuthenticatedGruposGroupIdRoute
   '/_authenticated/grupos/': typeof AuthenticatedGruposIndexRoute
 }
@@ -139,6 +148,7 @@ export interface FileRouteTypes {
     | '/estante'
     | '/estatisticas'
     | '/perfil'
+    | '/leitor/$profileId'
     | '/grupos/$groupId'
     | '/grupos/'
   fileRoutesByTo: FileRoutesByTo
@@ -152,6 +162,7 @@ export interface FileRouteTypes {
     | '/estante'
     | '/estatisticas'
     | '/perfil'
+    | '/leitor/$profileId'
     | '/grupos/$groupId'
     | '/grupos'
   id:
@@ -166,6 +177,7 @@ export interface FileRouteTypes {
     | '/_authenticated/estante'
     | '/_authenticated/estatisticas'
     | '/_authenticated/perfil'
+    | '/leitor/$profileId'
     | '/_authenticated/grupos/$groupId'
     | '/_authenticated/grupos/'
   fileRoutesById: FileRoutesById
@@ -175,6 +187,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  LeitorProfileIdRoute: typeof LeitorProfileIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -249,6 +262,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPerfilRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/leitor/$profileId': {
+      id: '/leitor/$profileId'
+      path: '/leitor/$profileId'
+      fullPath: '/leitor/$profileId'
+      preLoaderRoute: typeof LeitorProfileIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/grupos/': {
       id: '/_authenticated/grupos/'
       path: '/grupos'
@@ -296,6 +316,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  LeitorProfileIdRoute: LeitorProfileIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

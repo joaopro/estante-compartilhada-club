@@ -421,7 +421,7 @@ function GroupPage() {
       </div>
 
       <div key={activeTab} className="section-reveal">
-      {activeTab === "atividades" && <GroupActivity groupId={groupId} page={Math.min(10000, Math.max(0, Math.floor(search.activityPage ?? 0)))} onPage={(activityPage) => void routeNavigate({ to: ".", search: (prev) => ({ ...prev, activityPage }) })} />
+      {activeTab === "atividades" && <GroupActivity groupId={groupId} page={Math.min(10000, Math.max(0, Math.floor(search.activityPage ?? 0)))} onPage={(activityPage) => void routeNavigate({ to: ".", search: (prev) => ({ ...prev, activityPage }) })} />}
       {activeTab === "biblioteca" && (
         <section className="pt-6">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-2">

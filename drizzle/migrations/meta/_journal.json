@@ -71,6 +71,13 @@
       "when": 1797629867002,
       "tag": "0009_public_shelves_and_group_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797642277676,
+      "tag": "0010_scope_public_loan_visibility",
+      "breakpoints": true
     }
   ]
 }
