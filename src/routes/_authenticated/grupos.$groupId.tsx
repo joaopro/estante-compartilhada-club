@@ -147,7 +147,7 @@ function GroupPage() {
       const { error } = await (supabase as any).from("group_reading_progress").upsert({ list_item_id: itemId, user_id: user.id, status, updated_at: new Date().toISOString() }, { onConflict: "list_item_id,user_id" });
       if (error) throw error;
     },
-    onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: ["group-reading-lists", groupId] }); },
+    onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: ["group-reading-lists", groupId] }); await queryClient.invalidateQueries({ queryKey: ["group-activity", groupId] }); },
     onError: (error) => toast.error(friendlyError(error)),
   });
   const createReadingList = useMutation({
@@ -171,14 +171,14 @@ function GroupPage() {
     },
     onSuccess: async () => {
       setListDialogOpen(false); setListTitle(""); setListDescription(""); setListBookIds([]);
-      await queryClient.invalidateQueries({ queryKey: ["group-reading-lists", groupId] });
+      await queryClient.invalidateQueries({ queryKey: ["group-reading-lists", groupId] }); await queryClient.invalidateQueries({ queryKey: ["group-activity", groupId] });
       toast.success("Lista compartilhada.");
     },
     onError: (error) => toast.error(friendlyError(error)),
   });
   const deleteReadingList = useMutation({
     mutationFn: async (id: string) => { const { error } = await (supabase as any).from("group_reading_lists").delete().eq("id", id); if (error) throw error; },
-    onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: ["group-reading-lists", groupId] }); toast.success("Lista removida."); },
+    onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: ["group-reading-lists", groupId] }); await queryClient.invalidateQueries({ queryKey: ["group-activity", groupId] }); toast.success("Lista removida."); },
     onError: (error) => toast.error(friendlyError(error)),
   });
   const materialsQuery = useQuery({

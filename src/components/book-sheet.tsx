@@ -91,6 +91,8 @@ function BookSheetBody({ book, userId, onClose }: { book: Book; userId: string; 
   const refreshBooks = async () => {
     await queryClient.invalidateQueries({ queryKey: ["books"] });
     await queryClient.invalidateQueries({ queryKey: ["group"] });
+    await queryClient.invalidateQueries({ queryKey: ["group-activity"] });
+    await queryClient.invalidateQueries({ queryKey: ["public-shelf"] });
   };
 
   const setReading = useMutation({

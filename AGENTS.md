@@ -45,3 +45,5 @@ use the editor.
 - Storage buckets are private (workspace blocks public buckets); profile/group pictures are saved as long-lived signed URLs. Why: getPublicUrl does not work on private buckets.
 
 - Profile onboarding is gated in the authenticated layout using profiles.onboarded_at; profiles_before_update validates required phone changes and completion. Why: the first-login screen must not be skippable and phone validation cannot rely only on the form.
+
+- Public shelves use the narrow `public_shelf` RPC and opt-in `public_shelves`; `group_activity` checks current membership and exposes only shared events. Why: public sharing must not expose profiles, personal reading notes or private books.

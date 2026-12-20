@@ -115,6 +115,8 @@ export function AddBookDialog({ userId }: { userId: string }) {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["books"] });
       await queryClient.invalidateQueries({ queryKey: ["group"] });
+    await queryClient.invalidateQueries({ queryKey: ["group-activity"] });
+    await queryClient.invalidateQueries({ queryKey: ["public-shelf"] });
       toast.success("Livro adicionado à sua estante.");
       reset();
     },

@@ -39,7 +39,7 @@ export function WhatsAppLink({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`Conversar com ${name} pelo WhatsApp`}
+      aria-label={label === "Lembrar devolução" ? `Lembrar devolução com ${name} pelo WhatsApp` : `Conversar com ${name} pelo WhatsApp`}
       className={cn(
         "inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card px-3 text-sm font-semibold text-whatsapp hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         className,

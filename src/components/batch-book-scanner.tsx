@@ -45,7 +45,7 @@ export function BatchBookScanner({ userId, onBack }: { userId: string; onBack: (
       if (error) throw error;
     },
     onSuccess: async () => {
-      await Promise.all([queryClient.invalidateQueries({ queryKey: ["books"] }), queryClient.invalidateQueries({ queryKey: ["group"] }), queryClient.invalidateQueries({ queryKey: ["global-search"] })]);
+      await Promise.all([queryClient.invalidateQueries({ queryKey: ["books"] }), queryClient.invalidateQueries({ queryKey: ["group"] }), queryClient.invalidateQueries({ queryKey: ["global-search"] }), queryClient.invalidateQueries({ queryKey: ["group-activity"] }), queryClient.invalidateQueries({ queryKey: ["public-shelf"] })]);
       toast.success(`${books.length} livros adicionados à sua estante.`);
       onBack();
     },
