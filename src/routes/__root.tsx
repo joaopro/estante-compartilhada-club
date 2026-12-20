@@ -146,10 +146,14 @@ function RootComponent() {
 
   // The only auth listener in the app: identity changes refresh route guards and cached data.
   useEffect(() => {
-    if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
-    void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch((error) => {
-      console.warn("Não foi possível ativar o cache da aplicação:", error);
-    });
+    if (!("serviceWorker" in navigator)) return;
+    // Home-screen installation uses the manifest, not cached pages or scripts.
+    void navigator.serviceWorker.getRegistrations().then((registrations) => {
+      for (const registration of registrations) {
+        const worker = registration.active ?? registration.waiting ?? registration.installing;
+        if (worker && new URL(worker.scriptURL).pathname === "/sw.js") void registration.unregister();
+      }
+    }).catch(() => {});
   }, []);
 
   useEffect(() => {

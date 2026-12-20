@@ -128,10 +128,12 @@ function GroupsPage() {
 
       <h2 className="mt-10 text-xl font-semibold">Meus grupos</h2>
       {groups.length === 0 ? (
-        <p className="mt-3 text-sm text-muted-foreground">
-          Você ainda não participa de nenhum grupo. Crie um e passe o código de convite para os
-          amigos.
-        </p>
+        <section className="reader-empty mt-4">
+          <Users className="reader-empty-icon" aria-hidden="true" />
+          <h3>Leitura boa fica melhor em companhia.</h3>
+          <p>Crie seu primeiro grupo acima ou entre com o convite de um amigo para descobrir novas histórias.</p>
+          <Button variant="outline" onClick={() => document.getElementById("group-name")?.focus()}>Criar meu primeiro grupo</Button>
+        </section>
       ) : (
         <ul className="mt-4 grid gap-4 sm:grid-cols-2">
           {groups.map((g) => (

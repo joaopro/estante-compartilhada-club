@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { BookOpen, ClipboardList, LogOut, UserRound, Users, ShieldCheck, BarChart3, Settings } from "lucide-react";
 
 import { GlobalSearch } from "@/components/global-search";
 import { FloatingNavigation } from "@/components/floating-navigation";
+import { InstallApp } from "@/components/install-app";
 import { Logo } from "@/components/logo";
 import { NotificationBell } from "@/components/notification-bell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -40,6 +41,15 @@ const NAV = [
 function AppShell() {
   const { user } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const previousPath = useRef(pathname);
+  const [direction, setDirection] = useState(0);
+  useLayoutEffect(() => {
+    const order = ["/estante", "/grupos", "/emprestimos", "/admin"];
+    const from = order.indexOf(previousPath.current);
+    const to = order.indexOf(pathname);
+    setDirection(from < 0 || to < 0 ? 0 : Math.sign(to - from));
+    previousPath.current = pathname;
+  }, [pathname]);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { data: profile } = useQuery(profileQuery(user.id));
@@ -91,6 +101,7 @@ function AppShell() {
           <div className="header-actions ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
             <GlobalSearch userId={user.id} />
             <NotificationBell userId={user.id} />
+            <InstallApp />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="size-9 rounded-full p-0" aria-label="Abrir perfil">
@@ -118,7 +129,7 @@ function AppShell() {
       </header>
 
       <main className="app-main mx-auto min-h-[calc(100dvh-4rem-env(safe-area-inset-top))] max-w-7xl px-3 py-5 sm:px-6 sm:py-7 lg:px-8">
-        <div key={pathname} className="page-enter"><Outlet /></div>
+        <div key={pathname} className="page-enter" style={{ "--page-offset": `${direction * 12}px` } as CSSProperties}><Outlet /></div>
         <footer className="mt-12 border-t border-border/70 py-5 text-center">
           <p className="font-display text-base italic text-muted-foreground">
             “Um livro é um jardim que se carrega no bolso.”

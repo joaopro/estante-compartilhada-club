@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Drawer, DrawerContent, DrawerTitle, DrawerDescription, DrawerClose } from "@/components/ui/drawer";
 import { Switch } from "@/components/ui/switch";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { supabase } from "@/integrations/supabase/client";
@@ -53,6 +54,18 @@ export function BookSheet({
   onOpenChange: (open: boolean) => void;
 }) {
   const isMobile = useIsMobile();
+  if (isMobile) return (
+    <Drawer open={open && Boolean(book)} onOpenChange={onOpenChange} shouldScaleBackground={false} handleOnly>
+      <DrawerContent className="book-detail-sheet max-h-[90dvh] rounded-t-3xl">
+        <DrawerTitle className="sr-only">{book?.title ?? "Ficha do livro"}</DrawerTitle>
+        <DrawerDescription className="sr-only">Informações e opções da sua leitura.</DrawerDescription>
+        <DrawerClose asChild><Button variant="ghost" size="icon" className="absolute right-3 top-2" aria-label="Fechar ficha"><X className="size-4" /></Button></DrawerClose>
+        <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pt-5 pb-[max(env(safe-area-inset-bottom),1.5rem)]">
+          {book && <BookSheetBody key={book.id} mobile book={book} userId={userId} onClose={() => onOpenChange(false)} />}
+        </div>
+      </DrawerContent>
+    </Drawer>
+  );
   return (
     <Sheet open={open && Boolean(book)} onOpenChange={onOpenChange}>
       <SheetContent
@@ -69,7 +82,9 @@ export function BookSheet({
   );
 }
 
-function BookSheetBody({ book, userId, onClose }: { book: Book; userId: string; onClose: () => void }) {
+function BookSheetBody({ book, userId, onClose, mobile = false }: { book: Book; userId: string; onClose: () => void; mobile?: boolean }) {
+  const Title = mobile ? DrawerTitle : SheetTitle;
+  const Description = mobile ? DrawerDescription : SheetDescription;
   const queryClient = useQueryClient();
   const { data: entries } = useSuspenseQuery(readingEntriesQuery(userId));
   const { data: loans = [] } = useQuery(loansQuery());
@@ -179,8 +194,8 @@ function BookSheetBody({ book, userId, onClose }: { book: Book; userId: string; 
       <SheetHeader className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4 space-y-0 pr-6 text-left">
         <BookCover title={book.title} coverUrl={book.cover_url} />
         <div className="min-w-0">
-          <SheetTitle className="font-display text-xl leading-snug">{book.title}</SheetTitle>
-          <SheetDescription className="mt-1">{book.authors || "Autor não informado"}</SheetDescription>
+          <Title className="font-display text-xl leading-snug">{book.title}</Title>
+          <Description className="mt-1">{book.authors || "Autor não informado"}</Description>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {book.category && <Badge variant="secondary">{book.category}</Badge>}
             <Badge variant={book.is_lent ? "default" : "outline"} className={book.is_lent ? "bg-ember text-ember-foreground" : undefined}>

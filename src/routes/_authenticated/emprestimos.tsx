@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { BellRing, Handshake } from "lucide-react";
 import { toast } from "sonner";
 
@@ -158,7 +158,12 @@ function LoanList({ loans, role, empty }: { loans: LoanView[]; role: LoanRole; e
       })
       .sort((a, b) => new Date(b.requested_at).getTime() - new Date(a.requested_at).getTime());
   }, [loans, filter]);
-  if (!loans.length) return <p className="mt-6 text-sm text-muted-foreground">{empty}</p>;
+  if (!loans.length) return <section className="reader-empty mt-6">
+    <Handshake className="reader-empty-icon" aria-hidden="true" />
+    <h2>{role === "owner" ? "Seu próximo livro pode aproximar alguém." : "Uma boa história está esperando por você."}</h2>
+    <p>{empty}</p>
+    <Button asChild variant="outline"><Link to={role === "owner" ? "/estante" : "/grupos"}>{role === "owner" ? "Ver minha estante" : "Explorar meus grupos"}</Link></Button>
+  </section>;
   return (
     <div className="mt-4">
       <div className="flex flex-wrap items-center justify-between gap-3">

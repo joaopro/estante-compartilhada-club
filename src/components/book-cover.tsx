@@ -17,7 +17,7 @@ function spineFor(title: string): string {
   return SPINES[hash % SPINES.length] ?? SPINES[0];
 }
 
-export function BookCover({
+function BookCoverContent({
   title,
   coverUrl,
   className,
@@ -64,4 +64,9 @@ export function BookCover({
       )}
     </div>
   );
+}
+
+/** A different URL remounts loading state, so an earlier failure never hides a new cover. */
+export function BookCover(props: { title: string; coverUrl: string | null; className?: string }) {
+  return <BookCoverContent key={`${props.title}:${props.coverUrl ?? ""}`} {...props} />;
 }

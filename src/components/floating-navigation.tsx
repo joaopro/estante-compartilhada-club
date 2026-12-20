@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 
 type NavigationItem = {
@@ -8,22 +8,27 @@ type NavigationItem = {
   icon: LucideIcon;
 };
 
-/** One persistent indicator travels between links rather than remounting on navigation. */
+/** Feedback starts at contact; aria-current always represents the committed page. */
 export function FloatingNavigation({ items, pathname, mobile = false }: {
   items: readonly NavigationItem[];
   pathname: string;
   mobile?: boolean;
 }) {
   const nav = useRef<HTMLElement>(null);
+  const status = useRouterState({ select: (state) => state.status });
+  const [intent, setIntent] = useState<string | null>(null);
   const [indicator, setIndicator] = useState({ x: 0, width: 0, ready: false });
+  useEffect(() => { setIntent(null); }, [pathname, status]);
   useLayoutEffect(() => {
     const element = nav.current;
     if (!element) return;
     let disposed = false;
     const measure = () => {
       if (disposed) return;
-      const active = element.querySelector<HTMLElement>('[aria-current="page"]');
-      if (!active || !element.offsetWidth) return;
+      const active = intent
+        ? Array.from(element.querySelectorAll<HTMLElement>('a')).find((link) => link.dataset['destination'] === intent)
+        : element.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!active || !element.offsetWidth) { setIndicator((prev) => ({ ...prev, ready: false })); return; }
       setIndicator({ x: active.offsetLeft, width: active.offsetWidth, ready: true });
     };
     measure();
@@ -32,7 +37,7 @@ export function FloatingNavigation({ items, pathname, mobile = false }: {
     for (const child of element.children) if (child.tagName === "A") observer.observe(child);
     void document.fonts.ready.then(measure);
     return () => { disposed = true; observer.disconnect(); };
-  }, [pathname, items]);
+  }, [pathname, intent, items]);
 
   return (
     <nav ref={nav} aria-label={mobile ? "Principal no celular" : "Principal"}
@@ -43,7 +48,20 @@ export function FloatingNavigation({ items, pathname, mobile = false }: {
       {items.map((item) => {
         const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
         return (
-          <Link key={item.to} to={item.to} aria-current={active ? "page" : undefined}
+          <Link key={item.to} to={item.to} preload="intent" preloadDelay={0}
+            data-destination={item.to} data-highlighted={intent ? intent === item.to : active}
+            aria-current={active ? "page" : undefined}
+            onPointerDown={(event) => { if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) setIntent(item.to); }}
+            onPointerCancel={() => setIntent(null)}
+            onPointerLeave={() => { if (status === "idle") setIntent(null); }}
+            onBlur={() => { if (status === "idle") setIntent(null); }}
+            onClick={(event) => {
+              if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+              setIntent(active ? null : item.to);
+              if (mobile && !active && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && navigator.vibrate) {
+                try { navigator.vibrate(8); } catch { /* Optional browser capability. */ }
+              }
+            }}
             className={mobile ? "floating-tab mobile-tab" : "floating-tab"}>
             <item.icon aria-hidden="true" className={mobile ? "size-5" : "size-4"} />
             <span>{item.label}</span>
