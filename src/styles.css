@@ -810,3 +810,7 @@ body { background-attachment: scroll; }
   .page-enter { animation: none !important; }
   .floating-indicator, .book-cover img { transition: none !important; }
 }
+
+[data-vaul-handle] { touch-action: none; background: color-mix(in oklab, var(--muted-foreground) 35%, transparent); flex-shrink: 0; }
+[data-vaul-drawer] { animation-duration: 240ms !important; transition-duration: 240ms; }
+@media (prefers-reduced-motion: reduce) { [data-vaul-drawer], [data-vaul-overlay] { animation: none !important; transition: none !important; } }

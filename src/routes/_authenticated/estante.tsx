@@ -111,8 +111,8 @@ function ShelfPage() {
       <div className="collection-heading"><p className="section-eyebrow">Seu acervo</p><h2>Cada livro, <em>uma história.</em></h2></div>
 
       {books.length === 0 ? (
-        <div className="classic-panel mt-6 border-dashed p-10 text-center">
-          <h2 className="text-xl font-semibold">Comece pelo livro mais perto de você</h2>
+        <div className="reader-empty mt-6">
+          <LibraryBig className="reader-empty-icon" aria-hidden="true" /><h2>Comece pelo livro mais perto de você</h2>
           <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
             Toque em “Adicionar livro” e leia o código de barras da contracapa. O resto a Estante
             preenche.

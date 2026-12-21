@@ -57,8 +57,6 @@ export function BookSheet({
   if (isMobile) return (
     <Drawer open={open && Boolean(book)} onOpenChange={onOpenChange} shouldScaleBackground={false} handleOnly>
       <DrawerContent className="book-detail-sheet max-h-[90dvh] rounded-t-3xl">
-        <DrawerTitle className="sr-only">{book?.title ?? "Ficha do livro"}</DrawerTitle>
-        <DrawerDescription className="sr-only">Informações e opções da sua leitura.</DrawerDescription>
         <DrawerClose asChild><Button variant="ghost" size="icon" className="absolute right-3 top-2" aria-label="Fechar ficha"><X className="size-4" /></Button></DrawerClose>
         <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pt-5 pb-[max(env(safe-area-inset-bottom),1.5rem)]">
           {book && <BookSheetBody key={book.id} mobile book={book} userId={userId} onClose={() => onOpenChange(false)} />}
